@@ -10853,7 +10853,7 @@
       if (sfOfficerSel) {
         const curSelVal = a4OfficerSel ? a4OfficerSel.value : '';
         const curCustomVal = a4OfficerCustom ? (a4OfficerCustom.value || '') : '';
-        populateLocalOfficerDropdown(sfOfficerSel, curSelVal === '__CUSTOM__' ? '__CUSTOM__' : curSelVal, true);
+        populateLocalOfficerDropdown(sfOfficerSel, curSelVal === '__CUSTOM__' ? '__CUSTOM__' : curSelVal, true, getActiveStationZone());
         if (sfOfficer) {
           if (curSelVal === '__CUSTOM__') {
             sfOfficer.style.display = 'block';
@@ -11666,6 +11666,7 @@
 
     function onSmartZoneInput(val) {
       document.querySelectorAll('#a4-page-container [id^="station-zone-"]').forEach(el => el.innerText = val);
+      refreshLocalOfficerDropdownsForZone(val, false);
       autoSave();
     }
 
@@ -11714,8 +11715,49 @@
       onOperatorSelect(name);
     }
 
-    function populateLocalOfficerDropdown(selEl, selectedVal, isSmartForm) {
+    function normalizeZoneKey(zoneText) {
+      return String(zoneText || '').replace(/\s+/g, '').trim();
+    }
+
+    function getActiveStationZone() {
+      const zone1 = document.getElementById('station-zone-1');
+      if (zone1) {
+        const zTxt = (zone1.innerText || '').trim();
+        if (zTxt && zTxt !== '-') return zTxt;
+      }
+      const sfZone = document.getElementById('sf-info-zone');
+      if (sfZone) {
+        const zVal = ('value' in sfZone ? sfZone.value : sfZone.innerText) || '';
+        const cleanZ = zVal.trim();
+        if (cleanZ && cleanZ !== '-') return cleanZ;
+      }
+      if (currentSelectedStation && Array.isArray(STATIONS_DATA)) {
+        const st = STATIONS_DATA.find(s => s.name === currentSelectedStation);
+        if (st && st.zoneFull) return st.zoneFull;
+      }
+      return '';
+    }
+
+    function getFilteredCenterOfficers(zoneFilter) {
+      const targetZone = (zoneFilter !== undefined ? zoneFilter : getActiveStationZone()) || '';
+      const targetKey = normalizeZoneKey(targetZone);
+      if (!targetKey) return CENTER_OFFICERS;
+
+      const exactMatches = CENTER_OFFICERS.filter(o => normalizeZoneKey(o.zone) === targetKey);
+      if (exactMatches.length > 0) return exactMatches;
+
+      const partialMatches = CENTER_OFFICERS.filter(o => {
+        const oKey = normalizeZoneKey(o.zone);
+        return oKey.includes(targetKey) || targetKey.includes(oKey);
+      });
+      if (partialMatches.length > 0) return partialMatches;
+
+      return CENTER_OFFICERS;
+    }
+
+    function populateLocalOfficerDropdown(selEl, selectedVal, isSmartForm, zoneFilter) {
       if (!selEl) return;
+      const officers = getFilteredCenterOfficers(zoneFilter);
       selEl.innerHTML = '';
       const emptyOpt = document.createElement('option');
       emptyOpt.value = '';
@@ -11726,7 +11768,7 @@
 
       const zoneGroups = {};
       const zoneOrder = [];
-      CENTER_OFFICERS.forEach(o => {
+      officers.forEach(o => {
         if (!zoneGroups[o.zone]) {
           zoneGroups[o.zone] = [];
           zoneOrder.push(o.zone);
@@ -11756,17 +11798,59 @@
         selEl.value = '';
       } else if (cleanVal === '__CUSTOM__') {
         selEl.value = '__CUSTOM__';
-      } else if (CENTER_OFFICERS.some(o => o.name === cleanVal)) {
+      } else if (officers.some(o => o.name === cleanVal)) {
         selEl.value = cleanVal;
+      } else if (CENTER_OFFICERS.some(o => o.name === cleanVal)) {
+        // Officer belongs to a different zone than the active station's zone
+        selEl.value = '';
       } else {
         selEl.value = '__CUSTOM__';
       }
     }
 
+    function refreshLocalOfficerDropdownsForZone(zoneText, clearIfMismatch) {
+      const a4Sel1 = document.getElementById('local-officer-select-1');
+      const sfSel = document.getElementById('sf-local-officer-select');
+      const curSelVal = a4Sel1 ? (a4Sel1.value || '') : (sfSel ? (sfSel.value || '') : '');
+      const allowed = getFilteredCenterOfficers(zoneText);
+
+      let nextVal = curSelVal;
+      let clearedMismatch = false;
+      if (curSelVal && curSelVal !== '__CUSTOM__') {
+        const isKnownOfficer = CENTER_OFFICERS.some(o => o.name === curSelVal);
+        const isAllowedInZone = allowed.some(o => o.name === curSelVal);
+        if (isKnownOfficer && !isAllowedInZone) {
+          nextVal = '';
+          clearedMismatch = true;
+        }
+      }
+
+      document.querySelectorAll('#local-officer-select-1, .local-officer-select').forEach(sel => {
+        populateLocalOfficerDropdown(sel, nextVal, false, zoneText);
+        if (nextVal !== '__CUSTOM__') {
+          sel.style.width = '';
+          sel.style.minWidth = '';
+        }
+      });
+
+      if (sfSel) {
+        populateLocalOfficerDropdown(sfSel, nextVal, true, zoneText);
+      }
+
+      if (clearedMismatch && clearIfMismatch) {
+        const sfPos = document.getElementById('sf-local-officer-pos-input');
+        if (sfPos) sfPos.value = '';
+        document.querySelectorAll('#a4-page-container .local-officer-pos-input').forEach(inp => {
+          inp.value = '';
+        });
+      }
+    }
+
     function initLocalOfficers() {
+      const activeZone = getActiveStationZone();
       document.querySelectorAll('#local-officer-select-1, .local-officer-select').forEach(sel => {
         const curVal = sel.value;
-        populateLocalOfficerDropdown(sel, curVal, false);
+        populateLocalOfficerDropdown(sel, curVal, false, activeZone);
         sel.style.width = '';
         sel.style.minWidth = '';
       });
@@ -11787,8 +11871,12 @@
 
     function applyLocalOfficerState(nameVal, autoFillPos, focusTarget) {
       const cleanVal = (nameVal || '').trim();
-      const matched = CENTER_OFFICERS.find(o => o.name === cleanVal);
-      const isCustom = (cleanVal === '__CUSTOM__') || (cleanVal !== '' && !matched);
+      const activeZone = getActiveStationZone();
+      const allowedOfficers = getFilteredCenterOfficers(activeZone);
+      const matchedAny = CENTER_OFFICERS.find(o => o.name === cleanVal);
+      const matched = allowedOfficers.find(o => o.name === cleanVal);
+      const isZoneMismatch = Boolean(matchedAny && !matched);
+      const isCustom = (cleanVal === '__CUSTOM__') || (cleanVal !== '' && !matchedAny);
 
       const sfSel = document.getElementById('sf-local-officer-select');
       const sfInp = document.getElementById('sf-local-officer-input');
@@ -11850,7 +11938,7 @@
           inp.style.display = 'none';
           inp.value = '';
         });
-        if (autoFillPos) {
+        if (autoFillPos || isZoneMismatch) {
           const sfPos = document.getElementById('sf-local-officer-pos-input');
           if (sfPos) sfPos.value = '';
           document.querySelectorAll('#a4-page-container .local-officer-pos-input').forEach(inp => {
@@ -11858,6 +11946,7 @@
           });
         }
       }
+      return !isZoneMismatch;
     }
 
     function onLocalOfficerSelect(val) {
@@ -12019,6 +12108,7 @@
           const el = document.getElementById(id);
           if (el) el.innerText = '';
         });
+        refreshLocalOfficerDropdownsForZone('', false);
         if (!isInitSync) {
           applyStationEquipmentSN(REPORT_TYPE, '', false);
           buildSmartFormFromA4();
@@ -12099,6 +12189,9 @@
         const lEl = document.getElementById('station-loc-' + p);
         if (lEl) lEl.innerText = subLocText;
       });
+
+      // Filter Local Officer dropdown strictly to this station's responsible zone
+      refreshLocalOfficerDropdownsForZone(st.zoneFull || '', true);
 
       // Auto-fill Equipment Serial Numbers from Google Sheet Inventory
       applyStationEquipmentSN(REPORT_TYPE, st.name, !!isInitSync);
@@ -12455,6 +12548,7 @@
           const sfZone = document.getElementById('sf-info-zone');
           if (sfZone) sfZone.value = data.customZone;
           document.querySelectorAll('#a4-page-container [id^="station-zone-"]').forEach(el => el.innerText = data.customZone);
+          refreshLocalOfficerDropdownsForZone(data.customZone, false);
         }
         if (data.customCoord !== undefined && data.customCoord !== '') {
           const sfCoord = document.getElementById('sf-info-coord');
@@ -12517,16 +12611,17 @@
           }
         }
 
+        let restoredOfficerOk = true;
         if (data.selectedLocalOfficer !== undefined && data.selectedLocalOfficer !== '') {
-          applyLocalOfficerState(data.selectedLocalOfficer, false, null);
+          restoredOfficerOk = applyLocalOfficerState(data.selectedLocalOfficer, false, null) !== false;
         } else if (data.localOfficerSpan) {
           const tmpDiv = document.createElement('div');
           tmpDiv.innerHTML = data.localOfficerSpan;
           const legacyName = (tmpDiv.innerText || '').replace(/\u00a0/g, '').trim();
-          if (legacyName) applyLocalOfficerState(legacyName, false, null);
+          if (legacyName) restoredOfficerOk = applyLocalOfficerState(legacyName, false, null) !== false;
         }
 
-        if (data.localOfficerPos !== undefined) {
+        if (restoredOfficerOk && data.localOfficerPos !== undefined) {
           const a4OfficerPos = document.querySelector('#page-1 .sig-col:nth-child(2) .local-officer-pos-input');
           if (a4OfficerPos) a4OfficerPos.value = data.localOfficerPos;
           const sfOfficerPos = document.getElementById('sf-local-officer-pos-input');
