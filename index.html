@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8">
@@ -1042,6 +1042,74 @@
       border-color: #0f172a;
     }
 
+    .sf-sn-sync-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sf-sn-sync-btn {
+      border: 1px solid #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .sf-sn-sync-btn:hover:not(:disabled) {
+      background: #bae6fd;
+      border-color: #0369a1;
+    }
+
+    .sf-sn-sync-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .sf-sn-sync-btn .sn-sync-icon {
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .sf-sn-sync-btn.syncing .sn-sync-icon {
+      animation: pmSnSpin 0.9s linear infinite;
+    }
+
+    @keyframes pmSnSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .sf-sn-sync-status {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #475569;
+      white-space: nowrap;
+    }
+
+    .sf-sn-sync-status.ok {
+      color: #059669;
+    }
+
+    .sf-sn-sync-status.warn {
+      color: #d97706;
+    }
+
+    .sf-sn-sync-status.err {
+      color: #dc2626;
+    }
+
     /* Checklist Section Card */
     .sf-sec-block {
       border: 1px solid #e2e8f0;
@@ -1147,7 +1215,7 @@
     .sf-inline-input {
       display: inline-block;
       min-width: 110px;
-      max-width: 220px;
+      max-width: 260px;
       padding: 5px 10px;
       margin: 2px 4px;
       font-size: 18px;
@@ -1464,7 +1532,8 @@
       border-left: none !important;
       border-right: none !important;
       background: transparent !important;
-      width: 175px !important;
+      width: 100% !important;
+      min-width: 175px !important;
       text-align: center !important;
       font-family: inherit !important;
       font-size: inherit !important;
@@ -1502,7 +1571,8 @@
       vertical-align: baseline;
     }
 
-    .sig-select {
+    .sig-select,
+    .local-officer-select {
       font-size: 14px;
       font-weight: normal !important;
       text-align: center;
@@ -3024,6 +3094,7 @@
     .p1-signatures,
     .p1-signatures *,
     .sig-select,
+    .local-officer-select,
     .station-select-p1,
     body.pdf-export-mode .p1-header-text,
     body.pdf-export-mode .p1-header-text *,
@@ -3983,6 +4054,33 @@
       font-weight: 700;
     }
 
+    body.dark-mode:not(.pdf-export-mode) .sf-sn-sync-btn {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #38bdf8;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .sf-sn-sync-btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: #38bdf8;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .sf-sn-sync-status {
+      color: #94a3b8;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .sf-sn-sync-status.ok {
+      color: #34d399;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .sf-sn-sync-status.warn {
+      color: #fbbf24;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .sf-sn-sync-status.err {
+      color: #f87171;
+    }
+
     /* Section Block in Checklist */
     body.dark-mode:not(.pdf-export-mode) .sf-sec-block {
       background: #151e32;
@@ -4483,7 +4581,10 @@
 
           <div class="sf-field">
             <label class="sf-label">👤 เจ้าหน้าที่รับผิดชอบในพื้นที่ (ถ้ามี)</label>
-            <input type="text" id="sf-local-officer-input" class="sf-input" placeholder="เว้นว่างเพื่อเซ็นชื่อจริง หรือพิมพ์ชื่อ..." oninput="onSmartLocalOfficerInput(this.value)">
+            <select id="sf-local-officer-select" class="sf-select" onchange="onSmartLocalOfficerSelect(this.value)">
+              <option value="">-- เว้นว่าง (เพื่อเซ็นชื่อจริง) / เลือกเจ้าหน้าที่ศูนย์ฯ --</option>
+            </select>
+            <input type="text" id="sf-local-officer-input" class="sf-input" style="display: none; margin-top: 6px;" placeholder="พิมพ์ชื่อเจ้าหน้าที่รับผิดชอบในพื้นที่..." oninput="onSmartLocalOfficerInput(this.value)">
           </div>
 
           <div class="sf-field">
@@ -4517,6 +4618,13 @@
             <button type="button" class="sf-filter-pill" data-filter="unchecked" onclick="setChecklistFilter('unchecked', this)">
               ⚠️ แสดงเฉพาะรายการที่ยังไม่ตรวจ
             </button>
+          </div>
+          <div class="sf-sn-sync-box" id="sf-sn-sync-box">
+            <button type="button" class="sf-sn-sync-btn" id="btn-sync-equip-sn" onclick="syncEquipmentSnFromGoogleSheet(true)" title="ดึงหมายเลขเครื่อง (S/N) ล่าสุดจาก Google Sheet บัญชีรายการครุภัณฑ์">
+              <span class="sn-sync-icon">🔄</span>
+              <span>ซิงค์ S/N ล่าสุด</span>
+            </button>
+            <span class="sf-sn-sync-status" id="sf-sn-sync-status">กำลังเชื่อม Google Sheet...</span>
           </div>
         </div>
 
@@ -4656,7 +4764,7 @@
             <span class="sig-line"></span>
           </div>
           <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <span class="editable-span nowrap" contenteditable="true" style="min-width: 175px; text-align: center; white-space: nowrap;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> )
+            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
           </div>
           <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
             <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
@@ -5136,7 +5244,7 @@
             <span class="sig-line"></span>
           </div>
           <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <span class="editable-span nowrap" contenteditable="true" style="min-width: 175px; text-align: center; white-space: nowrap;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> )
+            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
           </div>
           <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
             <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
@@ -5662,7 +5770,7 @@
             <span class="sig-line"></span>
           </div>
           <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <span class="editable-span nowrap" contenteditable="true" style="min-width: 175px; text-align: center; white-space: nowrap;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> )
+            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
           </div>
           <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
             <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
@@ -6280,7 +6388,7 @@
             <span class="sig-line"></span>
           </div>
           <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <span class="editable-span nowrap" contenteditable="true" style="min-width: 175px; text-align: center; white-space: nowrap;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> )
+            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
           </div>
           <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
             <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
@@ -6602,7 +6710,7 @@
             <span class="sig-line"></span>
           </div>
           <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <span class="editable-span nowrap" contenteditable="true" style="min-width: 175px; text-align: center; white-space: nowrap;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> )
+            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
           </div>
           <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
             <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
@@ -6895,7 +7003,7 @@
             <span class="sig-line"></span>
           </div>
           <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <input type="text" class="dotted-input local-officer-name-input" value="" placeholder="เว้นว่างเพื่อเซ็นชื่อจริง หรือพิมพ์ชื่อ..." style="width: 170px; text-align: center; font-weight: normal;"> )
+            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
           </div>
           <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
             <input type="text" class="dotted-input local-officer-pos-input" value="" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
@@ -9700,6 +9808,40 @@
       "นายสมพงษ์ ซิ้มเจริญ"
     ];
 
+    const CENTER_OFFICERS = [
+      { name: "นายชัยวิทย์ เนียมแช่ม", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "กองการสื่อสารกรมการปกครอง (วังสวนสุนันทา)" },
+      { name: "นายพิเชษฐ สุชาติวุฒิ", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)" },
+      { name: "นายรังสรรค์ เปสูงเนิน", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)" },
+      { name: "นายมานพ แก้วกสิกรรม", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)" },
+      { name: "นายสุรเดช พรหมเมือง", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)" },
+      { name: "นายจักรพันธ์ สุริต", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)" },
+      { name: "พ.จ.อ.ชัยยะ ผ่องโสภา", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)" },
+      { name: "นายวิชัย ส่งศิริ", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)" },
+      { name: "นายอินทร์ประทาน น้อยโยง", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)" },
+      { name: "นายพีรพงศ์ พละสมบูรณ์", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)" },
+      { name: "นายพฤหัส รัตนวิจิตร", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)" },
+      { name: "จ.อ.ชยพล สิงห์คุ้ม", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)" },
+      { name: "นายศิริรัฐ ชาบัวน้อย", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)" },
+      { name: "นายสุจินต์ แสนสุพันธุ์", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)" },
+      { name: "จ.อ.อภินันท์ สิมสา", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)" },
+      { name: "นายสรวีย์ คำสะอาด", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)" },
+      { name: "นายเจษฎากร ยศตีนเทียน", position: "นายช่างไฟฟ้าปฏิบัติงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)" },
+      { name: "นายบุญชัย รัตนสิริวัฒนกุล", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)" },
+      { name: "นายนำพล มูลขำ", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)" },
+      { name: "นายอุดม แป้นแหลม", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)" },
+      { name: "นายศุภณัฐ ผ่องสวัสดิ์", position: "นายช่างไฟฟ้าปฏิบัติงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)" },
+      { name: "นายธนบดีรัชต์ ชินาธิปนิธีวราโชค", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)" },
+      { name: "นายปริญญารัฐ อยู่คง", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)" },
+      { name: "นายตรีภพ ปรัชญพฤทธิ์", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)" },
+      { name: "นายสุภชัย วงศ์ทอง", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)" },
+      { name: "นายสุนทร ฝายทะจักร", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)" },
+      { name: "นายวัชิระ อุตมะ", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)" },
+      { name: "นายเนติพงษ์ ฉายทอง", position: "นายช่างไฟฟ้าปฏิบัติงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)" },
+      { name: "นายนพดล แต้สกุล", position: "หัวหน้าศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)", zone: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)" },
+      { name: "นายกิจติพงศ์ เอ่งฉ้วน", position: "นายช่างไฟฟ้าชำนาญงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)" },
+      { name: "นายนวพรรษ หมูเก็ม", position: "นายช่างไฟฟ้าปฏิบัติงาน", zone: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)" }
+    ];
+
     const ALL_STATIONS_MAP = {
       ag: [
         { id: 1, name: "ที่ว่าการอำเภอห้วยกระเจา", shortName: "ห้วยกระเจา (กาญจนบุรี)", location: "ตำบลห้วยกระเจา อำเภอห้วยกระเจา จังหวัดกาญจนบุรี", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)", zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)", coords: "14.331206 , 99.645065" },
@@ -9709,7 +9851,7 @@
         { id: 5, name: "ที่ว่าการอำเภอย่านตาขาว", shortName: "ย่านตาขาว (ตรัง)", location: "ตำบลย่านตาขาว อำเภอย่านตาขาว จังหวัดตรัง", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)", zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)", coords: "7.385692 , 99.666228" },
         { id: 6, name: "ที่ว่าการอำเภอวังน้ำเขียว", shortName: "วังน้ำเขียว (นครราชสีมา)", location: "ตำบลวังน้ำเขียว อำเภอวังน้ำเขียว จังหวัดนครราชสีมา", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)", zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)", coords: "14.417371 , 101.849906" },
         { id: 7, name: "ที่ว่าการอำเภอหัวไทร", shortName: "หัวไทร (นครศรีธรรมราช)", location: "ตำบลหัวไทร อำเภอหัวไทร จังหวัดนครศรีธรรมราช", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)", zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)", coords: "8.040590 , 100.274670" },
-        { id: 8, name: "ที่ว่าการอำเภอดงเจริญ", shortName: "ดงเจริญ (พิจิตร)", location: "ตำบลสำนักขุนเณร อำเภอดงเจริญ จังหวัดพิจิตร", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)", zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)", coords: "16.029156 , 100.627809" }
+        { id: 8, name: "ที่ว่าการอำเภอดงเจริญ", shortName: "ดงเจริญ (พิจิตร)", location: "ตำบลวังงิ้วใต้ อำเภอดงเจริญ จังหวัดพิจิตร", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)", zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)", coords: "16.029156 , 100.627809" }
       ],
       bs: [
         { id: 1, name: "แม่ข่าย Base Station หนองนกแก้ว", shortName: "แม่ข่าย Base Station หนองนกแก้ว", location: "ตำบลหนองนกแก้ว อำเภอเลาขวัญ จังหวัดกาญจนบุรี", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)", zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)", coords: "14.514783 , 99.709059" },
@@ -9730,7 +9872,7 @@
         { id: 5, name: "ที่ว่าการอำเภอเขาคิชฌกูฏ", shortName: "เขาคิชฌกูฏ (จันทบุรี)", location: "ตำบลพลวง อำเภอเขาคิชฌกูฏ จังหวัดจันทบุรี", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)", zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)", coords: "12.804440 , 102.114643", poleHeight: "60" },
         { id: 6, name: "ที่ว่าการอำเภอวังน้ำเขียว", shortName: "วังน้ำเขียว (นครราชสีมา)", location: "ตำบลวังน้ำเขียว อำเภอวังน้ำเขียว จังหวัดนครราชสีมา", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)", zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)", coords: "14.417371 , 101.849906", poleHeight: "60" },
         { id: 7, name: "ที่ว่าการอำเภอหัวไทร", shortName: "หัวไทร (นครศรีธรรมราช)", location: "ตำบลหัวไทร อำเภอหัวไทร จังหวัดนครศรีธรรมราช", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)", zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)", coords: "8.040590 , 100.274670", poleHeight: "60" },
-        { id: 8, name: "ที่ว่าการอำเภอดงเจริญ", shortName: "ดงเจริญ (พิจิตร)", location: "ตำบลสำนักขุนเณร อำเภอดงเจริญ จังหวัดพิจิตร", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)", zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)", coords: "16.029156 , 100.627809", poleHeight: "60" },
+        { id: 8, name: "ที่ว่าการอำเภอดงเจริญ", shortName: "ดงเจริญ (พิจิตร)", location: "ตำบลวังงิ้วใต้ อำเภอดงเจริญ จังหวัดพิจิตร", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)", zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)", coords: "16.029156 , 100.627809", poleHeight: "60" },
         { id: 9, name: "แม่ข่าย Base Station ช่อง", shortName: "แม่ข่าย Base Station ช่อง", location: "ตำบลช่อง อำเภอนาโยง จังหวัดตรัง", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)", zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)", coords: "7.524270 , 99.758810", poleHeight: "60" },
         { id: 10, name: "แม่ข่าย Base Station หนองนกแก้ว", shortName: "แม่ข่าย Base Station หนองนกแก้ว", location: "ตำบลหนองนกแก้ว อำเภอเลาขวัญ จังหวัดกาญจนบุรี", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)", zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)", coords: "14.514783 , 99.709059", poleHeight: "60" },
         { id: 11, name: "แม่ข่าย Base Station ปางใหม่พัฒนา", shortName: "แม่ข่าย Base Station ปางใหม่พัฒนา", location: "ตำบลปางตาไว อำเภอปางศิลาทอง จังหวัดกำแพงเพชร", zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)", zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)", coords: "15.993741 , 99.364571", poleHeight: "60" },
@@ -9745,6 +9887,673 @@
         { id: 1, name: "กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา)", shortName: "วังสวนสุนันทา (กรุงเทพฯ)", location: "วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร", zoneFull: "กองการสื่อสารกรมการปกครอง (วังสวนสุนันทา)", zoneShort: "กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา)", coords: "13.773838 , 100.510032" }
       ]
     };
+
+    const EQUIPMENT_SN_MAP = {
+      ag: {
+        "ที่ว่าการอำเภอห้วยกระเจา": { hm788Left: "25008A3244", hm788Right: "25D08A3253", mpuc: "W483UA0097", l3Switch: "4E2590064506", ups: "250933031930012" },
+        "ที่ว่าการอำเภอคลองลาน": { hm788Left: "25D08A3242", hm788Right: "25D08A3251", mpuc: "K31C500825", l3Switch: "E2590064631", ups: "250933031930012" },
+        "ที่ว่าการอำเภอเขาสวนกวาง": { hm788Left: "25D08A3246", hm788Right: "25D08A3255", mpuc: "W483UA0099", l3Switch: "4E2590064741", ups: "250933031930014" },
+        "ที่ว่าการอำเภอเขาคิชฌกูฏ": { hm788Left: "25D08A3249", hm788Right: "25D08A3247", mpuc: "W483UA0100", l3Switch: "4E2590064663", ups: "250933031930015" },
+        "ที่ว่าการอำเภอย่านตาขาว": { hm788Left: "25D08A3241", hm788Right: "25D08A3248", mpuc: "W483UA0101", l3Switch: "4E2590064464", ups: "250933031930016" },
+        "ที่ว่าการอำเภอวังน้ำเขียว": { hm788Left: "25008A3252", hm788Right: "25D08A3256", mpuc: "W483UA0102", l3Switch: "4E2590064563", ups: "250933031930017" },
+        "ที่ว่าการอำเภอหัวไทร": { hm788Left: "25D08A3254", hm788Right: "25D08A3243", mpuc: "W483UA0103", l3Switch: "4E2590064549", ups: "250933031930018" },
+        "ที่ว่าการอำเภอดงเจริญ": { hm788Left: "25D8A3245", hm788Right: "25D8A3250", mpuc: "W483UA0104", l3Switch: "4E2590064474", ups: "250933031930019" }
+      },
+      bs: {
+        "แม่ข่าย Base Station หนองนกแก้ว": { controller: "210244031022570B007A", rect1: "21021308792258080016", rect2: "21021308792258080009", battery: "2102314JLJ10RB100127", l3Switch: "4E2590064516", ups: "250933031930009" },
+        "แม่ข่าย Base Station ปางใหม่พัฒนา": { controller: "210244031022570B0314", rect1: "2102130879225808010D", rect2: "21021308792258080117", battery: "2102314JLJ10RB100127", l3Switch: "4E2590064717Y", ups: "250933031930005" },
+        "แม่ข่าย Base Station ศรีสุขสำราญ": { controller: "210244031022570B017D", rect1: "21021308792258080011", rect2: "210213087922580800A4", battery: "YNL2025061800006", l3Switch: "4E2590064529", ups: "250933031930006" },
+        "แม่ข่าย Base Station คลองพลู": { controller: "210244031022570B0182", rect1: "210213087922580800D7", rect2: "210213087922580800C6", battery: "YNL2025061800005", l3Switch: "4E2590064527", ups: "250933031930007" },
+        "แม่ข่าย Base Station ช่อง": { controller: "210244031022570B0341", rect1: "210213087922580800A2", rect2: "210213087922580800CF", battery: "YNL2025061800012", l3Switch: "4E2590064640", ups: "250933031930008" },
+        "แม่ข่าย Base Station คลองป่าหมู": { controller: "210244031022570B0158", rect1: "21021308792258080040", rect2: "21021308792258080109", battery: "YNL2025061800007", l3Switch: "4E2590064733", ups: "250933031930004" },
+        "แม่ข่าย Base Station วัดบางอุดม": { controller: "210244031022570B032E", rect1: "210213087922580800A5", rect2: "21021308792258080111", battery: "YNL2025061800015", l3Switch: "4E2590064702", ups: "250933031930010" },
+        "แม่ข่าย Base Station วังงิ้ว": { controller: "210244031022570B0323", rect1: "210213087922580800D6", rect2: "2102130879225808005D", battery: "YNL2025061800013", l3Switch: "4E2590064648", ups: "25093303193001" }
+      },
+      ms: {
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 หนองจิกน้ำดำ": { fixedSn: "26112A0552", portableSn: "26104A0001" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 สี่กั๊ก": { fixedSn: "26112A0553", portableSn: "26104A0002" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 หนองปลิง": { fixedSn: "26112A0554", portableSn: "26104A0003" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 ชัฎดงพลับ": { fixedSn: "26112A0555", portableSn: "26104A0004" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 หนองเค็ด": { fixedSn: "26112A0556", portableSn: "26104A0005" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 หนองจั่น": { fixedSn: "26112A0557", portableSn: "26104A0006" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 หนองขบ": { fixedSn: "26112A0558", portableSn: "26104A0007" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 หนองข่อย": { fixedSn: "26112A0559", portableSn: "26104A0008" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 หนองมะสังข์": { fixedSn: "26112A0560", portableSn: "26104A0009" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 11 หนองตาเกิด": { fixedSn: "26112A0561", portableSn: "26104A0010" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 ตลุงเหนือ": { fixedSn: "26112A0562", portableSn: "26104A0011" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 หนองปรือ": { fixedSn: "26112A0563", portableSn: "26104A0012" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 น้ำโจน": { fixedSn: "26112A0564", portableSn: "26104A0013" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 หนองแกแดง": { fixedSn: "26112A0565", portableSn: "26104A0014" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 เหียงงาม": { fixedSn: "26112A0566", portableSn: "26104A0015" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 หนองมะเขือ": { fixedSn: "26112A0567", portableSn: "26104A0016" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 หนองโก": { fixedSn: "26112A0568", portableSn: "26104A0017" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 11 วังสมบูรณ์": { fixedSn: "26112A0569", portableSn: "26104A0018" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 วังมะค่า": { fixedSn: "26112A0570", portableSn: "26104A0019" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 นาตามิ่ง": { fixedSn: "26112A0571", portableSn: "26104A0020" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 วังไผ่": { fixedSn: "26112A0572", portableSn: "26104A0021" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 นาใหม่": { fixedSn: "26112A0573", portableSn: "26104A0022" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 หนองตายอด": { fixedSn: "26112A0574", portableSn: "26104A0023" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 หนองมะสังข์": { fixedSn: "26112A0575", portableSn: "26104A0024" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 บ่อทอง": { fixedSn: "26112A0576", portableSn: "26104A0025" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 กรอกตาโพธิ์": { fixedSn: "26112A0577", portableSn: "26104A0026" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 หนองปลอดภัย": { fixedSn: "26112A0578", portableSn: "26104A0027" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 ห้วยลึก": { fixedSn: "26112A0579", portableSn: "26104A0028" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 หนองเจริญสุข": { fixedSn: "26112A0580", portableSn: "26104A0029" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 ดงรัง": { fixedSn: "26112A0581", portableSn: "26104A0030" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 16 บ้านศรีเกษตรพัฒนา": { fixedSn: "26112A0401", portableSn: "26104A0031" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 17 บ้านทรัพย์เจริญ": { fixedSn: "26112A0402", portableSn: "26104A0032" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 11 บ้านมอสมบูรณ์": { fixedSn: "26112A0403", portableSn: "26104A0033" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 21 บ้านใหม่ธงชัย": { fixedSn: "26112A0404", portableSn: "26104A0034" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 บ้านเกาะแก้วอนุสรณ์": { fixedSn: "26112A0405", portableSn: "26104A0035" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 19 บ้านศรีสมบูรณ์": { fixedSn: "26112A0406", portableSn: "26104A0036" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 มอตะแบก": { fixedSn: "26112A0407", portableSn: "26104A0037" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 ปากคลองลาน": { fixedSn: "26112A0408", portableSn: "26104A0038" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ไพรสวรรค์": { fixedSn: "26112A0409", portableSn: "26104A0039" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 ปางใหม่พัฒนา": { fixedSn: "26112A0410", portableSn: "26104A0040" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 คลองลึกพัฒนา": { fixedSn: "26112A0411", portableSn: "26104A0041" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 เพชรเจริญ": { fixedSn: "26112A0412", portableSn: "26104A0042" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 ปางตาไว": { fixedSn: "26112A0413", portableSn: "26104A0043" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 ตากฟ้า": { fixedSn: "26112A0414", portableSn: "26104A0044" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 ปางเหนือ": { fixedSn: "26112A0415", portableSn: "26104A0045" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 เพชรมงคล": { fixedSn: "26112A0416", portableSn: "26104A0046" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 11 คำเจริญ": { fixedSn: "26112A0417", portableSn: "26104A0047" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 คำแคน": { fixedSn: "26112A0418", portableSn: "26104A0048" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 โคกสูง": { fixedSn: "26112A0419", portableSn: "26104A0049" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 หนองแวงเรือ": { fixedSn: "26112A0420", portableSn: "26104A0050" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 โนนสวรรค์": { fixedSn: "26112A0421", portableSn: "26104A0051" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 แสงสว่าง": { fixedSn: "26112A0422", portableSn: "26104A0052" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 ขามป้อม": { fixedSn: "26112A0423", portableSn: "26104A0053" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 วังน้ำทิพย์": { fixedSn: "26112A0424", portableSn: "26104A0054" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 โนนสมบูรณ์": { fixedSn: "26112A0425", portableSn: "26104A0055" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 คำป่าก่อ": { fixedSn: "26112A0426", portableSn: "26104A0056" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 โนนเจริญ": { fixedSn: "26112A0427", portableSn: "26104A0057" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 หัวฝาย": { fixedSn: "26112A0428", portableSn: "26104A0058" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 หนองแวง": { fixedSn: "26112A0429", portableSn: "26104A0059" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 นาคำน้อย": { fixedSn: "26112A0430", portableSn: "26104A0060" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 หนองแวงใหม่": { fixedSn: "26112A0431", portableSn: "26104A0061" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 โนนราศรี": { fixedSn: "26112A0432", portableSn: "26104A0062" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 หนองไหล": { fixedSn: "26112A0433", portableSn: "26104A0063" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 หนองขาม": { fixedSn: "26112A0434", portableSn: "26104A0064" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ศรีสุข": { fixedSn: "26112A0435", portableSn: "26104A0065" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 บ้านสำราญเหนือ": { fixedSn: "26112A0436", portableSn: "26104A0066" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 สำราญ": { fixedSn: "26112A0582", portableSn: "26104A0067" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 โนนศิลา": { fixedSn: "26112A0438", portableSn: "26104A0068" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 โคกกลาง": { fixedSn: "26112A0439", portableSn: "26104A0069" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 หนองแสง": { fixedSn: "26112A0440", portableSn: "26104A0070" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 ศาลาดิน": { fixedSn: "26112A0441", portableSn: "26104A0071" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 โนนเจริญ": { fixedSn: "26112A0442", portableSn: "26104A0072" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 ห้วยเตย": { fixedSn: "26112A0443", portableSn: "26104A0073" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 วังแจง": { fixedSn: "26112A0444", portableSn: "26104A0074" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 วังยายมุก": { fixedSn: "26112A0445", portableSn: "26104A0075" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 น้ำขุ่น": { fixedSn: "26112A0446", portableSn: "26104A0076" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 คลองพลู": { fixedSn: "26112A0447", portableSn: "26104A0077" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 คลองพลู": { fixedSn: "26112A0448", portableSn: "26104A0078" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 ทุ่งกบินทร์": { fixedSn: "26112A0449", portableSn: "26104A0079" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 หลังเนิน": { fixedSn: "26112A0450", portableSn: "26104A0080" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 คลองใหญ่": { fixedSn: "26112A0451", portableSn: "26104A0081" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 จันทเขลม": { fixedSn: "26112A0452", portableSn: "26104A0082" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 สะท้อน": { fixedSn: "26112A0453", portableSn: "26104A0083" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 คลองชีพ": { fixedSn: "26112A0454", portableSn: "26104A0084" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 จันตาแป๊ะ": { fixedSn: "26112A0455", portableSn: "26104A0085" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 คลองชม": { fixedSn: "26112A0456", portableSn: "26104A0086" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 คลองชัน": { fixedSn: "26112A0457", portableSn: "26104A0087" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 จันตาแป๊ะ": { fixedSn: "26112A0458", portableSn: "26104A0088" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 ชำเคราะห์": { fixedSn: "26112A0459", portableSn: "26104A0089" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 ไร่หลวง": { fixedSn: "26112A0460", portableSn: "26104A0090" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ช่อง": { fixedSn: "26112A0461", portableSn: "26104A0091" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 ห้วยลึก": { fixedSn: "26112A0462", portableSn: "26104A0092" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 หนักไทร": { fixedSn: "26112A0463", portableSn: "26104A0093" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 ใสขนุน": { fixedSn: "26112A0464", portableSn: "26104A0094" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 กรงไหน": { fixedSn: "26112A0465", portableSn: "26104A0095" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 ทุ่งใหญ่": { fixedSn: "26112A0466", portableSn: "26104A0096" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 ไสท้อน": { fixedSn: "26112A0467", portableSn: "26104A0097" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 คลองลำปริง": { fixedSn: "26112A0468", portableSn: "26104A0098" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 บ้านเหมกน้อย": { fixedSn: "26112A0469", portableSn: "26104A0099" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ไทรงาม": { fixedSn: "26112A0470", portableSn: "26104A0100" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 ควนหิน": { fixedSn: "26112A0471", portableSn: "26104A0101" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 ลำพิกุล": { fixedSn: "26112A0472", portableSn: "26104A0102" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 บ้านลำขนุน": { fixedSn: "26112A0473", portableSn: "26104A0103" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 โคกโดน": { fixedSn: "26112A0474", portableSn: "26104A0104" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ยูงงาม": { fixedSn: "26112A0475", portableSn: "26104A0105" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 โหละคล้า": { fixedSn: "26112A0476", portableSn: "26104A0106" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ป่าไผ่แดง": { fixedSn: "26112A0477", portableSn: "26104A0107" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 เขาแก้ว": { fixedSn: "26112A0478", portableSn: "26104A0108" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 14 ดอนสว่าง": { fixedSn: "26112A0479", portableSn: "26104A0109" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 17 ป่าตะเคียน": { fixedSn: "26112A0480", portableSn: "26104A0110" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 20 โนนทอง": { fixedSn: "26112A0481", portableSn: "26104A0111" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 วังตะเคียนทอง": { fixedSn: "26112A0482", portableSn: "26104A0112" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 คลองป่าหมู": { fixedSn: "26112A0483", portableSn: "26104A0113" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 คลองอีเฒ่า": { fixedSn: "26112A0484", portableSn: "26104A0114" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 วังกะโล่": { fixedSn: "26112A0485", portableSn: "26104A0115" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 คลองดินดำ": { fixedSn: "26112A0486", portableSn: "26104A0116" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 วังสัปรด": { fixedSn: "26112A0487", portableSn: "26104A0117" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 14 วังขอน": { fixedSn: "26112A0488", portableSn: "26104A0118" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 คลองกุ่ม": { fixedSn: "26112A0489", portableSn: "26104A0119" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 สันกำแพง": { fixedSn: "26112A0490", portableSn: "26104A0120" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 หนองไม้แดง": { fixedSn: "26112A0491", portableSn: "26104A0121" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 14 อุบลพัฒนา": { fixedSn: "26112A0492", portableSn: "26104A0122" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 17 บุกระทิง": { fixedSn: "26112A0493", portableSn: "26104A0123" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 18 คลองนกแก้ว": { fixedSn: "26112A0494", portableSn: "26104A0124" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 ท่าวังไทร": { fixedSn: "26112A0495", portableSn: "26104A0125" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 21 วังไผ่ทอง": { fixedSn: "26112A0496", portableSn: "26104A0126" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 คลองใบพัด": { fixedSn: "26112A0497", portableSn: "26104A0127" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 ยุบอีปูน": { fixedSn: "26112A0498", portableSn: "26104A0128" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 คลองสะท้อน": { fixedSn: "26112A0499", portableSn: "26104A0129" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 โนนสาวเอ้": { fixedSn: "26112A0500", portableSn: "26104A0130" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 บางปรง": { fixedSn: "26112A0501", portableSn: "26104A0131" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ขนาบนาก": { fixedSn: "26112A0502", portableSn: "26104A0132" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 ป่าขลู": { fixedSn: "26112A0503", portableSn: "26104A0133" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 บางวุ่น": { fixedSn: "26112A0504", portableSn: "26104A0134" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 ปากช่อง": { fixedSn: "26112A0505", portableSn: "26104A0135" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 ท่านา": { fixedSn: "26112A0506", portableSn: "26104A0136" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 สระศรีเมือง": { fixedSn: "26112A0507", portableSn: "26104A0137" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 หัวดอน": { fixedSn: "26112A0508", portableSn: "26104A0138" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 บางมะขาม": { fixedSn: "26112A0509", portableSn: "26104A0139" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 บางตะลุมพอ": { fixedSn: "26112A0510", portableSn: "26104A0140" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 น้ำทรัพย์": { fixedSn: "26112A0511", portableSn: "26104A0141" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 เกาะทัง": { fixedSn: "26112A0512", portableSn: "26104A0142" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 ริมเขื่อน": { fixedSn: "26112A0513", portableSn: "26104A0143" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 เสือร้อง": { fixedSn: "26112A0514", portableSn: "26104A0144" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 บางพระ": { fixedSn: "26112A0515", portableSn: "26104A0145" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 นานอก": { fixedSn: "26112A0516", portableSn: "26104A0146" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 เนินหนองหงส์": { fixedSn: "26112A0517", portableSn: "26104A0147" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 ย่านยาว": { fixedSn: "26112A0518", portableSn: "26104A0148" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 เสือหึง": { fixedSn: "26112A0519", portableSn: "26104A0149" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 ด่าน": { fixedSn: "26112A0520", portableSn: "26104A0150" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 ทุ่งทอง": { fixedSn: "26112A0521", portableSn: "26104A0151" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 11 สระตายม": { fixedSn: "26112A0522", portableSn: "26104A0152" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 หนองลก": { fixedSn: "26112A0523", portableSn: "26104A0153" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 14 สายฝน": { fixedSn: "26112A0587", portableSn: "26104A0154" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 ไทรงาม": { fixedSn: "26112A0525", portableSn: "26104A0155" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 บ้านวังงิ้ว": { fixedSn: "26112A0526", portableSn: "26104A0156" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 บ้านวังเรือน": { fixedSn: "26112A0527", portableSn: "26104A0157" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 บ้านวังกะทะ": { fixedSn: "26112A0528", portableSn: "26104A0158" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 บ้านใหม่วังเรือง": { fixedSn: "26112A0529", portableSn: "26104A0159" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 5 โคกสาร": { fixedSn: "26112A0530", portableSn: "26104A0160" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 กล้วยงาม": { fixedSn: "26112A0531", portableSn: "26104A0161" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 3 กล้วย": { fixedSn: "26112A0532", portableSn: "26104A0162" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 1 บ้านลาดแค": { fixedSn: "26112A0533", portableSn: "26104A0163" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 10 โคกหนองจอก": { fixedSn: "26112A0534", portableSn: "26104A0164" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 11 คลองบน": { fixedSn: "26112A0535", portableSn: "26104A0165" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 12 ซับยาง": { fixedSn: "26112A0536", portableSn: "26104A0166" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 13 บ้านวังกำแพง": { fixedSn: "26112A0537", portableSn: "26104A0167" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 14 บ้านหนองใหญ่โต": { fixedSn: "26112A0538", portableSn: "26104A0168" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 16 ดงลานใต้": { fixedSn: "26112A0539", portableSn: "26104A0169" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 17 บ้านคลองโป่ง": { fixedSn: "26112A0540", portableSn: "26104A0170" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 18 เขาปูน": { fixedSn: "26112A0541", portableSn: "26104A0171" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 19 ศรีรัตนะ": { fixedSn: "26112A0542", portableSn: "26104A0172" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 2 ดงลาน": { fixedSn: "26112A0543", portableSn: "26104A0173" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 20 คลองบนใต้": { fixedSn: "26112A0544", portableSn: "26104A0174" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 21 ซับตะเคียน": { fixedSn: "26112A0545", portableSn: "26104A0175" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 4 เขาน้อย": { fixedSn: "26112A0546", portableSn: "26104A0176" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 6 โคกยาว": { fixedSn: "26112A0547", portableSn: "26104A0177" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 7 ถ้ำแก้ว": { fixedSn: "26112A0548", portableSn: "26104A0178" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 หนองใหญ่": { fixedSn: "26112A0549", portableSn: "26104A0179" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 9 ลาดแคเหนือ": { fixedSn: "26112A0550", portableSn: "26104A0180" },
+        "วิทยุลูกข่ายชนิดประจำที่ หมู่ 8 ลำประสาน": { fixedSn: "26112A0588", portableSn: "26104A0181" }
+      },
+      cc: {
+        "กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา)": { ups: "250933031930020" }
+      }
+    };
+
+    const EMBEDDED_EQUIPMENT_SN_MAP = JSON.parse(JSON.stringify(EQUIPMENT_SN_MAP));
+    const EQUIP_SHEET_ID = '1NZrR_0i54ynjmTmXuEgCxTsC53jDNEdSl_dYe_sc_pU';
+    const EQUIP_SHEET_GID = '0';
+    const EQUIP_SN_CACHE_KEY = 'pm_live_equipment_sn_v1';
+    const EQUIP_SN_SYNC_INTERVAL_MS = 60000;
+    const EQUIP_SN_FOCUS_THROTTLE_MS = 15000;
+    let _equipSnSyncInFlight = false;
+    let _equipSnLastSyncAt = 0;
+    let _equipSnHasSyncedOnce = false;
+    let _equipSnRealtimeInitialized = false;
+
+    function applyStationEquipmentSN(reportType, stationName, onlyIfEmpty, skipFocused, replaceIfEqualsObj) {
+      const typeMap = (typeof EQUIPMENT_SN_MAP !== 'undefined' && EQUIPMENT_SN_MAP[reportType]) ? EQUIPMENT_SN_MAP[reportType] : null;
+      const sn = (typeMap && stationName) ? typeMap[stationName] : null;
+      let changedCount = 0;
+      const setVal = (inp, val, oldKey) => {
+        if (!inp) return;
+        const cleanVal = (val || '').trim();
+        const curVal = (inp.value || '').trim();
+        if (skipFocused && (document.activeElement === inp || (inp._sfMirror && document.activeElement === inp._sfMirror))) return;
+        if (onlyIfEmpty && curVal.length > 0) {
+          const oldVal = (replaceIfEqualsObj && oldKey && replaceIfEqualsObj[oldKey]) ? String(replaceIfEqualsObj[oldKey]).trim() : '';
+          if (!(oldVal && curVal === oldVal && cleanVal && cleanVal !== curVal)) return;
+        }
+        if (curVal !== cleanVal) {
+          inp.value = cleanVal;
+          changedCount++;
+        }
+        if (inp._sfMirror && inp._sfMirror.value !== inp.value) {
+          inp._sfMirror.value = inp.value;
+          inp._sfMirror.classList.toggle('filled', inp.value.trim().length > 0);
+        }
+      };
+
+      if (reportType === 'ag') {
+        document.querySelectorAll('#a4-page-container .maintenance-table input.table-input').forEach(inp => {
+          const td = inp.closest('td');
+          if (!td) return;
+          const txt = td.innerText || '';
+          if (txt.includes('HM788') && txt.includes('ซ้าย')) setVal(inp, sn ? sn.hm788Left : '', 'hm788Left');
+          else if (txt.includes('HM788') && txt.includes('ขวา')) setVal(inp, sn ? sn.hm788Right : '', 'hm788Right');
+          else if (txt.includes('MPUC') || txt.includes('DS-6610')) setVal(inp, sn ? sn.mpuc : '', 'mpuc');
+          else if (txt.includes('L3 Switch') || txt.includes('S5735')) setVal(inp, sn ? sn.l3Switch : '', 'l3Switch');
+          else if (txt.includes('HE-RT-3K') || txt.includes('3kVA')) setVal(inp, sn ? sn.ups : '', 'ups');
+        });
+      } else if (reportType === 'bs') {
+        document.querySelectorAll('#a4-page-container .maintenance-table input.table-input').forEach(inp => {
+          const td = inp.closest('td');
+          if (!td) return;
+          const txt = td.innerText || '';
+          if (txt.includes('Controller') || txt.includes('M830B')) setVal(inp, sn ? sn.controller : '', 'controller');
+          else if (txt.includes('Module 1')) setVal(inp, sn ? sn.rect1 : '', 'rect1');
+          else if (txt.includes('Module 2')) setVal(inp, sn ? sn.rect2 : '', 'rect2');
+          else if (txt.includes('Battery') || txt.includes('V-LFP48')) setVal(inp, sn ? sn.battery : '', 'battery');
+          else if (txt.includes('L3 Switch') || txt.includes('S5735')) setVal(inp, sn ? sn.l3Switch : '', 'l3Switch');
+          else if (txt.includes('HE-RT-3K') || txt.includes('3kVA')) setVal(inp, sn ? sn.ups : '', 'ups');
+        });
+      } else if (reportType === 'ms') {
+        const tables = document.querySelectorAll('#a4-page-container .maintenance-table');
+        tables.forEach((tbl, tIdx) => {
+          tbl.querySelectorAll('input.table-input').forEach(inp => {
+            const td = inp.closest('td');
+            if (!td) return;
+            const txt = td.innerText || '';
+            if (txt.includes('Serial Number') || txt.includes('S/N')) {
+              if (tIdx === 0) setVal(inp, sn ? sn.fixedSn : '', 'fixedSn');
+              else if (tIdx === 1) setVal(inp, sn ? sn.portableSn : '', 'portableSn');
+            }
+          });
+        });
+      } else if (reportType === 'cc') {
+        document.querySelectorAll('#a4-page-container .maintenance-table input.table-input').forEach(inp => {
+          const td = inp.closest('td');
+          if (!td) return;
+          const txt = td.innerText || '';
+          if (txt.includes('HE-RT-3K') || txt.includes('3kVA')) setVal(inp, sn ? sn.ups : '', 'ups');
+        });
+      }
+      return changedCount;
+    }
+
+    function normalizeMsStationKey(text) {
+      return String(text || '')
+        .replace(/^.*?(?=หมู่)/, '')
+        .replace(/หมู่ที่/g, 'หมู่')
+        .replace(/ตำบล/g, 'ต.')
+        .replace(/อำเภอ/g, 'อ.')
+        .replace(/จังหวัด/g, 'จ.')
+        .replace(/บ้าน/g, '')
+        .replace(/สระสงเรือ/g, 'สระลงเรือ')
+        .replace(/ขนาบมาก/g, 'ขนาบนาก')
+        .replace(/เชียนใหญ่/g, 'เชียรใหญ่')
+        .replace(/ฎ/g, 'ฏ')
+        .replace(/\s+/g, '')
+        .trim();
+    }
+
+    function formatSnSyncTime(ts) {
+      try {
+        const d = new Date(ts || Date.now());
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateSnSyncBarVisibility() {
+      const box = document.getElementById('sf-sn-sync-box');
+      if (!box) return;
+      const hasEquipSn = (REPORT_TYPE === 'ag' || REPORT_TYPE === 'bs' || REPORT_TYPE === 'ms' || REPORT_TYPE === 'cc');
+      box.style.display = hasEquipSn ? 'flex' : 'none';
+    }
+
+    function updateSnSyncStatusUI(state, text) {
+      const statusEl = document.getElementById('sf-sn-sync-status');
+      const btnEl = document.getElementById('btn-sync-equip-sn');
+      if (statusEl) {
+        statusEl.textContent = text;
+        statusEl.classList.remove('ok', 'warn', 'err');
+        if (state === 'ok' || state === 'warn' || state === 'err') {
+          statusEl.classList.add(state);
+        }
+      }
+      if (btnEl) {
+        const isSyncing = (state === 'syncing');
+        btnEl.classList.toggle('syncing', isSyncing);
+        btnEl.disabled = isSyncing;
+      }
+    }
+
+    function mergeIntoEquipmentSnMap(parsed) {
+      if (!parsed || typeof parsed !== 'object') return 0;
+      let totalMerged = 0;
+      ['ag', 'bs', 'ms', 'cc'].forEach(type => {
+        const src = parsed[type];
+        if (!src || typeof src !== 'object') return;
+        if (!EQUIPMENT_SN_MAP[type]) EQUIPMENT_SN_MAP[type] = {};
+        Object.keys(src).forEach(stName => {
+          const entry = src[stName];
+          if (!entry || typeof entry !== 'object') return;
+          EQUIPMENT_SN_MAP[type][stName] = Object.assign({}, EQUIPMENT_SN_MAP[type][stName] || {}, entry);
+          totalMerged++;
+        });
+      });
+      return totalMerged;
+    }
+
+    function loadCachedEquipmentSn() {
+      try {
+        const raw = localStorage.getItem(EQUIP_SN_CACHE_KEY);
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        if (cached && cached.map) {
+          const cnt = mergeIntoEquipmentSnMap(cached.map);
+          if (cnt > 0 && cached.updatedAt) {
+            updateSnSyncStatusUI('ok', '✓ ข้อมูล S/N ล่าสุด ' + formatSnSyncTime(cached.updatedAt) + ' น.');
+          }
+        }
+      } catch (e) {
+        console.warn('loadCachedEquipmentSn error:', e);
+      }
+    }
+
+    function parseGvizEquipmentTable(table) {
+      const result = { ag: {}, bs: {}, ms: {}, cc: {} };
+      if (!table || !Array.isArray(table.rows)) return { map: result, count: 0 };
+
+      const cellText = (cell) => {
+        if (!cell) return '';
+        if (cell.f !== undefined && cell.f !== null && String(cell.f).trim() !== '') {
+          return String(cell.f).trim();
+        }
+        if (cell.v !== undefined && cell.v !== null) {
+          return String(cell.v).trim();
+        }
+        return '';
+      };
+
+      const agList = (ALL_STATIONS_MAP.ag || []).slice().sort((a, b) => b.name.length - a.name.length);
+      const bsList = (ALL_STATIONS_MAP.bs || []).map(st => ({
+        name: st.name,
+        shortKey: st.name.replace(/^.*Base Station\s+/i, '').replace(/ฎ/g, 'ฏ').trim()
+      })).sort((a, b) => b.shortKey.length - a.shortKey.length);
+
+      const msKeyToName = {};
+      (RADIO_SUBSTATION_DATA || []).forEach(st => {
+        const key = normalizeMsStationKey(st.location);
+        if (key) msKeyToName[key] = st.name;
+      });
+      const ccDefaultName = (ALL_STATIONS_MAP.cc && ALL_STATIONS_MAP.cc[0])
+        ? ALL_STATIONS_MAP.cc[0].name
+        : 'กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา)';
+
+      let curType = null;
+      let curStation = null;
+
+      table.rows.forEach(row => {
+        const c = row && row.c ? row.c : [];
+        const a = cellText(c[0]);
+        const b = cellText(c[1]);
+        const d = cellText(c[2]);
+        const e = cellText(c[3]);
+
+        if (/^[1-8](\.0)?$/.test(a) || /^[56]\.\d+$/.test(a) || /^8\.\d+$/.test(a)) {
+          curType = null;
+          curStation = null;
+          return;
+        }
+
+        if (/^3\.[1-9]\d*$/.test(a)) {
+          const agPrefix = b.split(/ตำบล|ต\./)[0].replace(/ฎ/g, 'ฏ');
+          const found = agList.find(st => agPrefix.includes(st.name.replace(/ฎ/g, 'ฏ')) || b.replace(/ฎ/g, 'ฏ').includes(st.name.replace(/ฎ/g, 'ฏ')));
+          curType = found ? 'ag' : null;
+          curStation = found ? found.name : null;
+          if (curStation && !result.ag[curStation]) result.ag[curStation] = {};
+          return;
+        }
+
+        if (/^4\.[1-9]\d*$/.test(a)) {
+          const bsPrefix = b.split(/ตำบล|ต\./)[0].replace(/ฎ/g, 'ฏ');
+          const found = bsList.find(st => st.shortKey && bsPrefix.includes(st.shortKey));
+          curType = found ? 'bs' : null;
+          curStation = found ? found.name : null;
+          if (curStation && !result.bs[curStation]) result.bs[curStation] = {};
+          return;
+        }
+
+        if (/^5\.\d+\.\d+$/.test(a)) {
+          const key = normalizeMsStationKey(b);
+          const stName = msKeyToName[key] || null;
+          curType = stName ? 'ms_fixed' : null;
+          curStation = stName;
+          if (curStation && !result.ms[curStation]) result.ms[curStation] = {};
+          return;
+        }
+
+        if (/^6\.\d+\.\d+$/.test(a)) {
+          const key = normalizeMsStationKey(b);
+          const stName = msKeyToName[key] || null;
+          curType = stName ? 'ms_portable' : null;
+          curStation = stName;
+          if (curStation && !result.ms[curStation]) result.ms[curStation] = {};
+          return;
+        }
+
+        if (/^7\.1$/.test(a)) {
+          curType = 'cc';
+          curStation = ccDefaultName;
+          if (!result.cc[curStation]) result.cc[curStation] = {};
+          return;
+        }
+
+        if (!curType || !curStation) return;
+        const snVal = (e === '-' ? '' : e);
+        const itemText = b + ' ' + d;
+
+        if (curType === 'ag') {
+          const obj = result.ag[curStation];
+          if (/MPUC|DS-6610/i.test(itemText)) {
+            if (snVal) obj.mpuc = snVal;
+          } else if (/MD788|HM788/i.test(itemText)) {
+            if (snVal) {
+              if (!obj.hm788Left) obj.hm788Left = snVal;
+              else if (!obj.hm788Right) obj.hm788Right = snVal;
+            }
+          } else if (/L3\s*Switch|S5735/i.test(itemText)) {
+            if (snVal) obj.l3Switch = snVal;
+          } else if (/UPS|3\s*kVA|HE-RT-3K/i.test(itemText)) {
+            if (snVal) obj.ups = snVal;
+          }
+        } else if (curType === 'bs') {
+          const obj = result.bs[curStation];
+          if (/Controller|M830B/i.test(itemText)) {
+            if (snVal) obj.controller = snVal;
+          } else if (/Rectifier\s*1|Module\s*1/i.test(itemText)) {
+            if (snVal) obj.rect1 = snVal;
+          } else if (/Rectifier\s*2|Module\s*2/i.test(itemText)) {
+            if (snVal) obj.rect2 = snVal;
+          } else if (/Battery|48V100Ah|V-LFP48/i.test(itemText)) {
+            if (snVal) obj.battery = snVal;
+          } else if (/L3\s*Switch|S5735/i.test(itemText)) {
+            if (snVal) obj.l3Switch = snVal;
+          } else if (/3\s*kVA|UPS|HE-RT-3K/i.test(itemText)) {
+            if (snVal) obj.ups = snVal;
+          }
+        } else if (curType === 'ms_fixed') {
+          if (/MT680/i.test(itemText) && snVal) {
+            result.ms[curStation].fixedSn = snVal;
+          }
+        } else if (curType === 'ms_portable') {
+          if (/PT580/i.test(itemText) && snVal) {
+            result.ms[curStation].portableSn = snVal;
+          }
+        } else if (curType === 'cc') {
+          if (/HE-RT-3K|3\s*kVA/i.test(itemText) && snVal) {
+            result.cc[curStation].ups = snVal;
+          }
+        }
+      });
+
+      const count = Object.keys(result.ag).length
+        + Object.keys(result.bs).length
+        + Object.keys(result.ms).length
+        + Object.keys(result.cc).length;
+      return { map: result, count: count };
+    }
+
+    function syncEquipmentSnFromGoogleSheet(isManual) {
+      if (_equipSnSyncInFlight) return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        updateSnSyncStatusUI('warn', '⚠️ ออฟไลน์ (ใช้ข้อมูล S/N ในเครื่อง)');
+        if (isManual) showToast('⚠️ ไม่สามารถเชื่อมต่ออินเทอร์เน็ต กำลังใช้ข้อมูล S/N ในเครื่อง');
+        return;
+      }
+
+      _equipSnSyncInFlight = true;
+      _equipSnLastSyncAt = Date.now();
+      updateSnSyncStatusUI('syncing', 'กำลังซิงค์ S/N จากชีต...');
+
+      const cbName = '__pmEquipSheetCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+      const script = document.createElement('script');
+      let finished = false;
+      let timer = null;
+
+      const cleanup = () => {
+        if (timer) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        if (script && script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        _equipSnSyncInFlight = false;
+      };
+
+      const onFailure = (reason) => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        console.warn('syncEquipmentSnFromGoogleSheet failed:', reason);
+        updateSnSyncStatusUI('warn', '⚠️ ออฟไลน์ (ใช้ข้อมูล S/N ในเครื่อง)');
+        if (isManual) {
+          showToast('⚠️ ซิงค์ Google Sheet ไม่สำเร็จ กำลังใช้ข้อมูล S/N ในเครื่อง');
+        }
+      };
+
+      window[cbName] = (resp) => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+
+        try {
+          if (!resp || resp.status === 'error' || !resp.table) {
+            updateSnSyncStatusUI('warn', '⚠️ อ่าน Google Sheet ไม่สำเร็จ');
+            if (isManual) showToast('⚠️ ไม่สามารถอ่านข้อมูลจาก Google Sheet ได้');
+            return;
+          }
+
+          const parsed = parseGvizEquipmentTable(resp.table);
+          if (!parsed || parsed.count === 0) {
+            updateSnSyncStatusUI('warn', '⚠️ ไม่พบข้อมูล S/N ในชีต');
+            if (isManual) showToast('⚠️ ไม่พบข้อมูลหมายเลขเครื่องใน Google Sheet');
+            return;
+          }
+
+          const hasCurrentStation = Boolean(currentSelectedStation && (REPORT_TYPE === 'ag' || REPORT_TYPE === 'bs' || REPORT_TYPE === 'ms' || REPORT_TYPE === 'cc'));
+          const prevSnObj = (hasCurrentStation && EQUIPMENT_SN_MAP[REPORT_TYPE] && EQUIPMENT_SN_MAP[REPORT_TYPE][currentSelectedStation])
+            ? JSON.parse(JSON.stringify(EQUIPMENT_SN_MAP[REPORT_TYPE][currentSelectedStation]))
+            : null;
+          const embeddedSnObj = (hasCurrentStation && EMBEDDED_EQUIPMENT_SN_MAP[REPORT_TYPE] && EMBEDDED_EQUIPMENT_SN_MAP[REPORT_TYPE][currentSelectedStation])
+            ? EMBEDDED_EQUIPMENT_SN_MAP[REPORT_TYPE][currentSelectedStation]
+            : null;
+
+          const mergedCount = mergeIntoEquipmentSnMap(parsed.map);
+          const nowTs = Date.now();
+          try {
+            localStorage.setItem(EQUIP_SN_CACHE_KEY, JSON.stringify({
+              updatedAt: nowTs,
+              count: mergedCount,
+              map: EQUIPMENT_SN_MAP
+            }));
+          } catch (e) {}
+
+          const timeStr = formatSnSyncTime(nowTs);
+          updateSnSyncStatusUI('ok', '✓ อัปเดต S/N แล้ว ' + timeStr + ' น. (' + mergedCount + ' สถานี)');
+
+          if (hasCurrentStation) {
+            const nextSnObj = (EQUIPMENT_SN_MAP[REPORT_TYPE] && EQUIPMENT_SN_MAP[REPORT_TYPE][currentSelectedStation]) || null;
+            const sheetChangedForStation = JSON.stringify(prevSnObj || {}) !== JSON.stringify(nextSnObj || {});
+
+            let changedFields = 0;
+            if (isManual) {
+              changedFields = applyStationEquipmentSN(REPORT_TYPE, currentSelectedStation, false, false);
+            } else if (sheetChangedForStation) {
+              changedFields = applyStationEquipmentSN(REPORT_TYPE, currentSelectedStation, false, true);
+            } else if (!_equipSnHasSyncedOnce) {
+              changedFields = applyStationEquipmentSN(REPORT_TYPE, currentSelectedStation, true, true, embeddedSnObj);
+            }
+
+            if (changedFields > 0) {
+              autoSave();
+              updateCompletionStats();
+              showToast('🔄 อัปเดตหมายเลขเครื่อง (S/N) จาก Google Sheet แล้ว ✓');
+            } else if (isManual) {
+              showToast('✓ หมายเลขเครื่องตรงกับ Google Sheet ล่าสุดแล้ว');
+            }
+          } else if (isManual) {
+            showToast('🔄 ซิงค์หมายเลขเครื่องจาก Google Sheet สำเร็จ (' + mergedCount + ' สถานี) ✓');
+          }
+
+          _equipSnHasSyncedOnce = true;
+        } catch (err) {
+          console.error('syncEquipmentSnFromGoogleSheet parse error:', err);
+          updateSnSyncStatusUI('err', '⚠️ ประมวลผล S/N ผิดพลาด');
+          if (isManual) showToast('⚠️ เกิดข้อผิดพลาดในการประมวลผลข้อมูล S/N');
+        }
+      };
+
+      script.onerror = () => onFailure('script_load_error');
+      timer = setTimeout(() => onFailure('timeout'), 10000);
+
+      const tq = encodeURIComponent('select A,B,D,E');
+      const tqx = encodeURIComponent('out:json;responseHandler:' + cbName);
+      script.src = 'https://docs.google.com/spreadsheets/d/' + EQUIP_SHEET_ID
+        + '/gviz/tq?gid=' + EQUIP_SHEET_GID
+        + '&tq=' + tq
+        + '&tqx=' + tqx
+        + '&_=' + Date.now();
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    function initEquipmentSnRealtimeSync() {
+      if (_equipSnRealtimeInitialized) return;
+      _equipSnRealtimeInitialized = true;
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (Date.now() - _equipSnLastSyncAt >= EQUIP_SN_FOCUS_THROTTLE_MS) {
+            syncEquipmentSnFromGoogleSheet(false);
+          }
+        }
+      });
+
+      window.addEventListener('online', () => {
+        syncEquipmentSnFromGoogleSheet(false);
+      });
+
+      setInterval(() => {
+        if (!document.hidden && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+          syncEquipmentSnFromGoogleSheet(false);
+        }
+      }, EQUIP_SN_SYNC_INTERVAL_MS);
+    }
 
     const OFFICIAL_CAPTIONS = {
       ag: [
@@ -9939,6 +10748,7 @@
       }
 
       initOperators();
+      initLocalOfficers();
       initStations();
       restoreData();
       if (typeof pmApplyActiveTemplateToCurrentPage === 'function') {
@@ -9948,11 +10758,11 @@
 
       const s1 = document.getElementById('station-select-p1');
       if (s1 && s1.value) {
-        onStationSelect(s1.value);
+        onStationSelect(s1.value, true);
       } else if (currentSelectedStation) {
-        onStationSelect(currentSelectedStation);
+        onStationSelect(currentSelectedStation, true);
       } else {
-        onStationSelect('');
+        onStationSelect('', true);
       }
 
       // Attach listeners on A4 inputs
@@ -9982,6 +10792,7 @@
 
       buildSmartFormFromA4();
       updateCompletionStats();
+      if (typeof updateSnSyncBarVisibility === 'function') updateSnSyncBarVisibility();
     }
 
     // Build / Sync the Smart Form UI from the active A4 DOM
@@ -10034,15 +10845,23 @@
         });
       }
 
-      // 5. Sync Local Officer Input
+      // 5. Sync Local Officer Dropdown & Custom Input
+      const sfOfficerSel = document.getElementById('sf-local-officer-select');
       const sfOfficer = document.getElementById('sf-local-officer-input');
-      if (sfOfficer) {
-        const a4OfficerInput = document.querySelector('#page-1 .sig-col:nth-child(2) input.dotted-input:not(.local-officer-pos-input)');
-        const a4OfficerSpan = document.querySelector('#page-1 .sig-col:nth-child(2) .editable-span');
-        if (a4OfficerInput) {
-          sfOfficer.value = a4OfficerInput.value || '';
-        } else if (a4OfficerSpan) {
-          sfOfficer.value = a4OfficerSpan.innerText.replace(/\u00a0/g, '').trim();
+      const a4OfficerSel = document.getElementById('local-officer-select-1');
+      const a4OfficerCustom = document.querySelector('#page-1 .sig-col:nth-child(2) .local-officer-custom-input');
+      if (sfOfficerSel) {
+        const curSelVal = a4OfficerSel ? a4OfficerSel.value : '';
+        const curCustomVal = a4OfficerCustom ? (a4OfficerCustom.value || '') : '';
+        populateLocalOfficerDropdown(sfOfficerSel, curSelVal === '__CUSTOM__' ? '__CUSTOM__' : curSelVal, true);
+        if (sfOfficer) {
+          if (curSelVal === '__CUSTOM__') {
+            sfOfficer.style.display = 'block';
+            sfOfficer.value = curCustomVal;
+          } else {
+            sfOfficer.style.display = 'none';
+            sfOfficer.value = '';
+          }
         }
       }
 
@@ -10095,15 +10914,18 @@
           let sectionRows = [];
 
           const rows = Array.from(table.querySelectorAll('tbody tr'));
-          rows.forEach((tr) => {
+          rows.forEach((tr, rowIdx) => {
             if (tr.cells.length < 4) return;
             const firstTd = tr.cells[0];
             const normalTd = tr.cells[1];
             const abnormalTd = tr.cells[2];
             const noteInput = tr.cells[3].querySelector('input.note-input');
             const isSectionHeader = firstTd.classList.contains('sec-title');
+            const nextTr = rows[rowIdx + 1];
+            const hasSubItems = !!(nextTr && nextTr.cells.length >= 4 && !nextTr.cells[0].classList.contains('sec-title'));
+            const isStandaloneSec = isSectionHeader && !hasSubItems;
 
-            if (isSectionHeader) {
+            if (isSectionHeader && !isStandaloneSec) {
               currentSecBlock = document.createElement('div');
               currentSecBlock.className = 'sf-sec-block';
 
@@ -10162,13 +10984,30 @@
               currentSecBlock.appendChild(currentSecRowsWrap);
               checklistContainer.appendChild(currentSecBlock);
             } else {
-              if (sectionRows) sectionRows.push(tr);
-              if (!currentSecRowsWrap) {
+              if (isStandaloneSec) {
                 currentSecBlock = document.createElement('div');
                 currentSecBlock.className = 'sf-sec-block';
+                const secHeader = document.createElement('div');
+                secHeader.className = 'sf-sec-header';
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'sf-sec-title-text';
+                const rawTitle = firstTd.innerText.trim();
+                titleDiv.innerText = rawTitle.replace(/\s*S\/N\s*:?\s*$/i, '').trim() || rawTitle;
+                secHeader.appendChild(titleDiv);
+                currentSecBlock.appendChild(secHeader);
                 currentSecRowsWrap = document.createElement('div');
                 currentSecBlock.appendChild(currentSecRowsWrap);
                 checklistContainer.appendChild(currentSecBlock);
+                sectionRows = [];
+              } else {
+                if (sectionRows) sectionRows.push(tr);
+                if (!currentSecRowsWrap) {
+                  currentSecBlock = document.createElement('div');
+                  currentSecBlock.className = 'sf-sec-block';
+                  currentSecRowsWrap = document.createElement('div');
+                  currentSecBlock.appendChild(currentSecRowsWrap);
+                  checklistContainer.appendChild(currentSecBlock);
+                }
               }
 
               const itemRow = document.createElement('div');
@@ -10212,6 +11051,10 @@
               itemRow.appendChild(leftDiv);
               itemRow.appendChild(rightDiv);
               currentSecRowsWrap.appendChild(itemRow);
+              if (isStandaloneSec) {
+                currentSecBlock = null;
+                currentSecRowsWrap = null;
+              }
             }
           });
         });
@@ -10291,6 +11134,7 @@
             targetContainer.appendChild(document.createElement('br'));
           } else if (el.tagName === 'INPUT' && el.classList.contains('table-input')) {
             const sfInp = document.createElement('input');
+            el._sfMirror = sfInp;
             sfInp.type = 'text';
             sfInp.className = 'sf-inline-input' + (el.value.trim() ? ' filled' : '');
             sfInp.value = el.value || '';
@@ -10299,8 +11143,10 @@
             if (origWidth && origWidth < 80) {
               sfInp.style.width = '105px';
               sfInp.style.textAlign = 'center';
+            } else if (origWidth && origWidth >= 140) {
+              sfInp.style.width = '225px';
             } else {
-              sfInp.style.width = '185px';
+              sfInp.style.width = '195px';
             }
             sfInp.addEventListener('input', () => {
               el.value = sfInp.value;
@@ -10868,18 +11714,175 @@
       onOperatorSelect(name);
     }
 
-    function onSmartLocalOfficerInput(val) {
-      const a4OfficerInput = document.querySelector('#page-1 .sig-col:nth-child(2) input.dotted-input:not(.local-officer-pos-input)');
-      const a4OfficerSpan = document.querySelector('#page-1 .sig-col:nth-child(2) .editable-span');
-      if (a4OfficerInput) {
-        a4OfficerInput.value = val;
-      } else if (a4OfficerSpan) {
-        if (val.trim()) {
-          a4OfficerSpan.innerText = ' ' + val.trim() + ' ';
-        } else {
-          a4OfficerSpan.innerHTML = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
+    function populateLocalOfficerDropdown(selEl, selectedVal, isSmartForm) {
+      if (!selEl) return;
+      selEl.innerHTML = '';
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.innerText = isSmartForm
+        ? '-- เว้นว่าง (เพื่อเซ็นชื่อจริง) / เลือกเจ้าหน้าที่ศูนย์ฯ --'
+        : '-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --';
+      selEl.appendChild(emptyOpt);
+
+      const zoneGroups = {};
+      const zoneOrder = [];
+      CENTER_OFFICERS.forEach(o => {
+        if (!zoneGroups[o.zone]) {
+          zoneGroups[o.zone] = [];
+          zoneOrder.push(o.zone);
+        }
+        zoneGroups[o.zone].push(o);
+      });
+
+      zoneOrder.forEach(z => {
+        const og = document.createElement('optgroup');
+        og.label = z;
+        zoneGroups[z].forEach(o => {
+          const opt = document.createElement('option');
+          opt.value = o.name;
+          opt.innerText = o.name;
+          og.appendChild(opt);
+        });
+        selEl.appendChild(og);
+      });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__CUSTOM__';
+      customOpt.innerText = '✏️ พิมพ์ชื่อเอง (ไม่อยู่ในรายชื่อ)...';
+      selEl.appendChild(customOpt);
+
+      const cleanVal = (selectedVal || '').trim();
+      if (!cleanVal) {
+        selEl.value = '';
+      } else if (cleanVal === '__CUSTOM__') {
+        selEl.value = '__CUSTOM__';
+      } else if (CENTER_OFFICERS.some(o => o.name === cleanVal)) {
+        selEl.value = cleanVal;
+      } else {
+        selEl.value = '__CUSTOM__';
+      }
+    }
+
+    function initLocalOfficers() {
+      document.querySelectorAll('#local-officer-select-1, .local-officer-select').forEach(sel => {
+        const curVal = sel.value;
+        populateLocalOfficerDropdown(sel, curVal, false);
+        sel.style.width = '';
+        sel.style.minWidth = '';
+      });
+    }
+
+    function getLocalOfficerCurrentName() {
+      const a4Sel = document.getElementById('local-officer-select-1');
+      const a4Custom = document.querySelector('#page-1 .sig-col:nth-child(2) .local-officer-custom-input');
+      if (a4Sel) {
+        if (a4Sel.value === '__CUSTOM__') {
+          return a4Custom ? (a4Custom.value || '').trim() : '';
+        }
+        return (a4Sel.value || '').trim();
+      }
+      const sfInp = document.getElementById('sf-local-officer-input');
+      return sfInp ? (sfInp.value || '').trim() : '';
+    }
+
+    function applyLocalOfficerState(nameVal, autoFillPos, focusTarget) {
+      const cleanVal = (nameVal || '').trim();
+      const matched = CENTER_OFFICERS.find(o => o.name === cleanVal);
+      const isCustom = (cleanVal === '__CUSTOM__') || (cleanVal !== '' && !matched);
+
+      const sfSel = document.getElementById('sf-local-officer-select');
+      const sfInp = document.getElementById('sf-local-officer-input');
+      const a4Sels = document.querySelectorAll('#local-officer-select-1, .local-officer-select');
+      const a4Customs = document.querySelectorAll('#a4-page-container .local-officer-custom-input');
+
+      if (isCustom) {
+        const customText = cleanVal === '__CUSTOM__' ? (sfInp ? sfInp.value : '') : cleanVal;
+        if (sfSel) sfSel.value = '__CUSTOM__';
+        a4Sels.forEach(s => {
+          s.value = '__CUSTOM__';
+          s.style.width = '24px';
+          s.style.minWidth = '24px';
+        });
+        if (sfInp) {
+          sfInp.style.display = 'block';
+          if (cleanVal !== '__CUSTOM__') sfInp.value = customText;
+          if (focusTarget === 'sf') setTimeout(() => sfInp.focus(), 30);
+        }
+        a4Customs.forEach(inp => {
+          inp.style.display = 'inline-block';
+          if (cleanVal !== '__CUSTOM__') inp.value = customText;
+          if (focusTarget === 'a4') setTimeout(() => inp.focus(), 30);
+        });
+      } else if (matched) {
+        if (sfSel) sfSel.value = matched.name;
+        a4Sels.forEach(s => {
+          s.value = matched.name;
+          s.style.width = '';
+          s.style.minWidth = '';
+        });
+        if (sfInp) {
+          sfInp.style.display = 'none';
+          sfInp.value = '';
+        }
+        a4Customs.forEach(inp => {
+          inp.style.display = 'none';
+          inp.value = '';
+        });
+        if (autoFillPos) {
+          const sfPos = document.getElementById('sf-local-officer-pos-input');
+          if (sfPos) sfPos.value = matched.position;
+          document.querySelectorAll('#a4-page-container .local-officer-pos-input').forEach(inp => {
+            inp.value = matched.position;
+          });
+        }
+      } else {
+        if (sfSel) sfSel.value = '';
+        a4Sels.forEach(s => {
+          s.value = '';
+          s.style.width = '';
+          s.style.minWidth = '';
+        });
+        if (sfInp) {
+          sfInp.style.display = 'none';
+          sfInp.value = '';
+        }
+        a4Customs.forEach(inp => {
+          inp.style.display = 'none';
+          inp.value = '';
+        });
+        if (autoFillPos) {
+          const sfPos = document.getElementById('sf-local-officer-pos-input');
+          if (sfPos) sfPos.value = '';
+          document.querySelectorAll('#a4-page-container .local-officer-pos-input').forEach(inp => {
+            inp.value = '';
+          });
         }
       }
+    }
+
+    function onLocalOfficerSelect(val) {
+      applyLocalOfficerState(val, true, val === '__CUSTOM__' ? 'a4' : null);
+      autoSave();
+    }
+
+    function onSmartLocalOfficerSelect(val) {
+      applyLocalOfficerState(val, true, val === '__CUSTOM__' ? 'sf' : null);
+      autoSave();
+    }
+
+    function onLocalOfficerCustomInput(val) {
+      const sfInp = document.getElementById('sf-local-officer-input');
+      if (sfInp && sfInp !== document.activeElement) sfInp.value = val;
+      document.querySelectorAll('#a4-page-container .local-officer-custom-input').forEach(inp => {
+        if (inp !== document.activeElement) inp.value = val;
+      });
+      autoSave();
+    }
+
+    function onSmartLocalOfficerInput(val) {
+      document.querySelectorAll('#a4-page-container .local-officer-custom-input').forEach(inp => {
+        inp.value = val;
+      });
       autoSave();
     }
 
@@ -10978,7 +11981,7 @@
       return '';
     }
 
-    function onStationSelect(name) {
+    function onStationSelect(name, isInitSync) {
       if (!name) {
         currentSelectedStation = '';
         const searchInput = document.getElementById('station-search-input');
@@ -11016,6 +12019,11 @@
           const el = document.getElementById(id);
           if (el) el.innerText = '';
         });
+        if (!isInitSync) {
+          applyStationEquipmentSN(REPORT_TYPE, '', false);
+          buildSmartFormFromA4();
+          updateCompletionStats();
+        }
         renderStationList(STATIONS_DATA, 'station-results-list', false);
         renderStationList(STATIONS_DATA, 'modal-station-results-list', true);
         autoSave();
@@ -11091,6 +12099,13 @@
         const lEl = document.getElementById('station-loc-' + p);
         if (lEl) lEl.innerText = subLocText;
       });
+
+      // Auto-fill Equipment Serial Numbers from Google Sheet Inventory
+      applyStationEquipmentSN(REPORT_TYPE, st.name, !!isInitSync);
+      if (!isInitSync) {
+        buildSmartFormFromA4();
+        updateCompletionStats();
+      }
 
       autoSave();
     }
@@ -11361,6 +12376,7 @@
         const data = {
           selectedStation: document.getElementById('station-select-p1')?.value,
           selectedOperator: document.getElementById('operator-select-1')?.value,
+          selectedLocalOfficer: getLocalOfficerCurrentName(),
           round: document.getElementById('p1-round')?.value,
           province: document.getElementById('sf-province-input')?.value || '',
           customLoc: document.getElementById('sf-info-loc')?.value || '',
@@ -11423,7 +12439,7 @@
         if (!raw) return;
         const data = JSON.parse(raw);
 
-        if (data.selectedStation) onStationSelect(data.selectedStation);
+        if (data.selectedStation) onStationSelect(data.selectedStation, true);
         if (data.province) {
           const sfProv = document.getElementById('sf-province-input');
           if (sfProv) sfProv.value = data.province;
@@ -11501,9 +12517,13 @@
           }
         }
 
-        if (data.localOfficerSpan) {
-          const officerSpan = document.querySelector('#page-1 .sig-col:nth-child(2) .editable-span');
-          if (officerSpan) officerSpan.innerHTML = data.localOfficerSpan;
+        if (data.selectedLocalOfficer !== undefined && data.selectedLocalOfficer !== '') {
+          applyLocalOfficerState(data.selectedLocalOfficer, false, null);
+        } else if (data.localOfficerSpan) {
+          const tmpDiv = document.createElement('div');
+          tmpDiv.innerHTML = data.localOfficerSpan;
+          const legacyName = (tmpDiv.innerText || '').replace(/\u00a0/g, '').trim();
+          if (legacyName) applyLocalOfficerState(legacyName, false, null);
         }
 
         if (data.localOfficerPos !== undefined) {
@@ -11605,12 +12625,7 @@
       });
 
       // ล้างเจ้าหน้าที่รับผิดชอบในพื้นที่และตำแหน่ง
-      const sfOfficer = document.getElementById('sf-local-officer-input');
-      if (sfOfficer) sfOfficer.value = '';
-      document.querySelectorAll('#page-1 .sig-col:nth-child(2) input.dotted-input:not(.local-officer-pos-input)').forEach(inp => inp.value = '');
-      document.querySelectorAll('#page-1 .sig-col:nth-child(2) .editable-span').forEach(sp => {
-        sp.innerHTML = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;';
-      });
+      applyLocalOfficerState('', true, null);
       const sfOfficerPos = document.getElementById('sf-local-officer-pos-input');
       if (sfOfficerPos) sfOfficerPos.value = '';
       document.querySelectorAll('#a4-page-container .local-officer-pos-input').forEach(inp => inp.value = '');
@@ -11674,15 +12689,26 @@
         span.style.color = '#000000';
         span.style.fontSize = '14px';
         span.style.whiteSpace = 'nowrap';
+        if (sel.classList.contains('local-officer-select') && sel.value === '__CUSTOM__') {
+          sel.style.setProperty('display', 'none', 'important');
+          return;
+        }
         let valText = isStation ? (sel.value || (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '')) : (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : sel.value);
         if (!sel.value) valText = '';
-        span.innerText = valText;
+        if (sel.classList.contains('local-officer-select') && !valText) {
+          span.style.display = 'inline-block';
+          span.style.minWidth = '175px';
+          span.innerHTML = '&nbsp;';
+        } else {
+          span.innerText = valText;
+        }
         sel.style.setProperty('display', 'none', 'important');
         sel.parentNode.insertBefore(span, sel);
       });
 
       document.querySelectorAll('#a4-page-container .page input[type="text"]').forEach(inp => {
         if (inp.id === 'station-search-input') return;
+        if (inp.classList.contains('local-officer-custom-input') && inp.style.display === 'none') return;
         const span = document.createElement('span');
         span.className = 'pdf-temp-span black-text';
         span.style.fontFamily = "'TH Sarabun New', sans-serif";
@@ -11714,6 +12740,14 @@
           span.style.textAlign = 'center';
           span.style.fontSize = '14px';
           span.style.lineHeight = '1';
+        } else if (inp.classList.contains('local-officer-custom-input')) {
+          span.style.border = 'none';
+          span.style.borderBottom = 'none';
+          span.style.display = 'inline-block';
+          span.style.minWidth = '175px';
+          span.style.textAlign = 'center';
+          const cVal = (inp.value || '').trim();
+          if (cVal) { span.innerText = cVal; } else { span.innerHTML = '&nbsp;'; }
         } else if (inp.classList.contains('local-officer-pos-input')) {
           span.style.border = 'none';
           span.style.borderBottom = 'none';
@@ -11738,7 +12772,9 @@
             span.style.textAlign = inp.style.textAlign || 'center';
           }
         }
-        span.innerText = inp.value || '';
+        if (!inp.classList.contains('local-officer-pos-input') && !inp.classList.contains('local-officer-custom-input')) {
+          span.innerText = inp.value || '';
+        }
         inp.style.setProperty('display', 'none', 'important');
         inp.parentNode.insertBefore(span, inp);
       });
@@ -11815,7 +12851,14 @@
           sel.style.removeProperty('display');
         }
       });
-      document.querySelectorAll('#a4-page-container .page input[type="text"]').forEach(inp => inp.style.removeProperty('display'));
+      document.querySelectorAll('#a4-page-container .page input[type="text"]').forEach(inp => {
+        if (inp.classList.contains('local-officer-custom-input')) {
+          const loSel = document.getElementById('local-officer-select-1');
+          inp.style.display = (loSel && loSel.value === '__CUSTOM__') ? 'inline-block' : 'none';
+        } else {
+          inp.style.removeProperty('display');
+        }
+      });
       document.querySelectorAll('#a4-page-container .black-chk-wrap .chk-mark, .page .black-chk-wrap .chk-mark').forEach(mark => mark.style.display = '');
       document.body.classList.remove('pdf-export-mode');
       document.documentElement.classList.remove('pdf-export-mode');
@@ -14704,10 +15747,13 @@
       try { localStorage.removeItem('pm_last_inspector'); } catch (e) {}
       initAppTheme();
       pmInitTemplateSystem();
+      loadCachedEquipmentSn();
       const urlParams = new URLSearchParams(window.location.search);
       const initialType = urlParams.get('type') || 'ag';
       switchReportType(REPORT_META[initialType] ? initialType : 'ag');
       pmSyncTemplateFromCloud(true);
+      initEquipmentSnRealtimeSync();
+      syncEquipmentSnFromGoogleSheet(false);
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
