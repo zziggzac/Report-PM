@@ -1532,8 +1532,9 @@
       border-left: none !important;
       border-right: none !important;
       background: transparent !important;
-      width: 100% !important;
+      width: 270px !important;
       min-width: 175px !important;
+      flex-shrink: 0 !important;
       text-align: center !important;
       font-family: inherit !important;
       font-size: inherit !important;
@@ -1577,7 +1578,7 @@
       font-weight: normal !important;
       text-align: center;
       text-align-last: center;
-      min-width: 175px;
+      min-width: 140px;
       color: #000000 !important;
     }
 
@@ -1653,8 +1654,10 @@
     }
 
     .p1-station-box {
-      margin-top: 50px;
-      margin-left: 110px;
+      margin: 50px auto 0 auto;
+      align-self: center;
+      width: fit-content;
+      max-width: 100%;
       font-size: 14px;
       line-height: 1.85;
     }
@@ -1662,19 +1665,24 @@
     .p1-station-row {
       display: flex;
       align-items: baseline;
+      margin-top: 0 !important;
       margin-bottom: 4px;
     }
 
     .p1-station-label {
       font-weight: bold;
-      width: 140px;
-      min-width: 140px;
+      width: auto;
+      min-width: 0;
+      margin-right: 6px;
       white-space: nowrap !important;
       flex-shrink: 0;
     }
 
     .p1-station-val {
-      flex: 1;
+      flex: 0 1 auto;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
       font-weight: bold !important;
       color: #000000 !important;
     }
@@ -1683,7 +1691,7 @@
       margin-top: 150px;
       display: flex;
       justify-content: space-between;
-      padding: 0 45px;
+      padding: 0 25px 0 85px;
       font-size: 14px;
       line-height: 1.6;
     }
@@ -1692,17 +1700,84 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 290px;
+      width: 260px;
       max-width: 48%;
       white-space: nowrap !important;
     }
 
     .sig-line {
       display: inline-block;
-      width: 200px;
+      width: 150px;
       border-bottom: 1px solid #000;
       vertical-align: baseline;
       margin-left: 6px;
+    }
+
+    .sig-block-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .sig-prefix {
+      display: inline-block;
+      line-height: 1.6;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sig-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 150px;
+      margin-left: 6px;
+      overflow: visible;
+      white-space: nowrap;
+    }
+
+    .sig-line-row {
+      width: 150px;
+      line-height: 1.6;
+      display: flex;
+      align-items: baseline;
+    }
+
+    .sig-line-row::before {
+      content: "\00a0";
+      display: inline-block;
+      width: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+
+    .sig-body .sig-line {
+      margin-left: 0 !important;
+      width: 150px !important;
+      flex-shrink: 0;
+    }
+
+    .sig-name-row {
+      margin-top: 22px;
+      width: 150px;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      overflow: visible;
+      white-space: nowrap;
+    }
+
+    .sig-sub-row {
+      margin-top: 4px;
+      width: 150px;
+      display: flex;
+      justify-content: center;
+      text-align: center;
+      overflow: visible;
+      white-space: nowrap;
     }
 
     .page,
@@ -2803,19 +2878,20 @@
     }
 
     body.pdf-export-mode .sig-col {
-      width: 290px !important;
+      width: 260px !important;
       max-width: 48% !important;
       white-space: nowrap !important;
     }
 
     body.pdf-export-mode .p1-station-label {
-      width: 140px !important;
-      min-width: 140px !important;
+      width: auto !important;
+      min-width: 0 !important;
+      margin-right: 6px !important;
       white-space: nowrap !important;
     }
 
     body.pdf-export-mode .sig-line {
-      width: 200px !important;
+      width: 150px !important;
     }
 
     body.pdf-export-mode .page select,
@@ -4747,29 +4823,33 @@
 
       <div class="p1-signatures">
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
+              <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select> )
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">ผู้เข้าดำเนินการ</div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
         </div>
 
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap local-officer-pos-wrap">
+                <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." oninput="onLocalOfficerPosChange(this.value)">
+              </div>
+              <div class="sig-sub-row nowrap">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
-          </div>
-          <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
-            <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
         </div>
       </div>
     </div><!-- End Page 1 -->
@@ -5227,29 +5307,33 @@
 
       <div class="p1-signatures">
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
+              <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select> )
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">ผู้เข้าดำเนินการ</div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
         </div>
 
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap local-officer-pos-wrap">
+                <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." oninput="onLocalOfficerPosChange(this.value)">
+              </div>
+              <div class="sig-sub-row nowrap">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
-          </div>
-          <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
-            <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
         </div>
       </div>
     </div><!-- End Page 1 -->
@@ -5753,29 +5837,33 @@
 
       <div class="p1-signatures">
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
+              <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select> )
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">ผู้เข้าดำเนินการ</div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
         </div>
 
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap local-officer-pos-wrap">
+                <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." oninput="onLocalOfficerPosChange(this.value)">
+              </div>
+              <div class="sig-sub-row nowrap">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
-          </div>
-          <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
-            <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
         </div>
       </div>
     </div><!-- End Page 1 -->
@@ -6371,29 +6459,33 @@
 
       <div class="p1-signatures">
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
+              <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select> )
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">ผู้เข้าดำเนินการ</div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
         </div>
 
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap local-officer-pos-wrap">
+                <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." oninput="onLocalOfficerPosChange(this.value)">
+              </div>
+              <div class="sig-sub-row nowrap">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
-          </div>
-          <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
-            <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
         </div>
       </div>
     </div><!-- End Page 1 -->
@@ -6693,29 +6785,33 @@
 
       <div class="p1-signatures">
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
+              <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select> )
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">ผู้เข้าดำเนินการ</div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
         </div>
 
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap local-officer-pos-wrap">
+                <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." oninput="onLocalOfficerPosChange(this.value)">
+              </div>
+              <div class="sig-sub-row nowrap">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
-          </div>
-          <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
-            <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
         </div>
       </div>
     </div><!-- End Page 1 -->
@@ -6986,29 +7082,33 @@
 
       <div class="p1-signatures">
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
+              <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select> )
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">ผู้เข้าดำเนินการ</div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
         </div>
 
         <div class="sig-col" style="white-space: nowrap;">
-          <div style="display: flex; align-items: baseline; width: 100%; justify-content: center; white-space: nowrap;">
-            <span class="nowrap" style="white-space: nowrap;">ลงชื่อ :</span>
-            <span class="sig-line"></span>
+          <div class="sig-block-row">
+            <span class="sig-prefix nowrap">ลงชื่อ :</span>
+            <div class="sig-body">
+              <div class="sig-line-row"><span class="sig-line"></span></div>
+              <div class="sig-name-row">
+                <span>(</span><select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"><span>)</span>
+              </div>
+              <div class="sig-sub-row nowrap local-officer-pos-wrap">
+                <input type="text" class="dotted-input local-officer-pos-input" placeholder="ตำแหน่ง (ถ้ามี)..." oninput="onLocalOfficerPosChange(this.value)">
+              </div>
+              <div class="sig-sub-row nowrap">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+            </div>
           </div>
-          <div style="margin-top: 22px; width: 100%; text-align: center; white-space: nowrap;">
-            ( <select id="local-officer-select-1" class="dropdown-field local-officer-select nowrap" onchange="onLocalOfficerSelect(this.value)"><option value="">-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --</option></select><input type="text" class="dotted-input local-officer-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อเจ้าหน้าที่..." oninput="onLocalOfficerCustomInput(this.value)"> )
-          </div>
-          <div class="nowrap local-officer-pos-wrap" style="margin-top: 4px; width: 100%; text-align: center; white-space: nowrap;">
-            <input type="text" class="dotted-input local-officer-pos-input" value="" placeholder="ตำแหน่ง (ถ้ามี)..." style="width: 175px; text-align: center; font-weight: normal;" oninput="onLocalOfficerPosChange(this.value)">
-          </div>
-          <div class="nowrap" style="margin-top: 4px; white-space: nowrap;">เจ้าหน้าที่รับผิดชอบในพื้นที่</div>
         </div>
       </div>
     </div><!-- End Page 1 -->
@@ -12792,12 +12892,17 @@
         if (!sel.value) valText = '';
         if (sel.classList.contains('local-officer-select') && !valText) {
           span.style.display = 'inline-block';
-          span.style.minWidth = '175px';
+          span.style.minWidth = '135px';
           span.innerHTML = '&nbsp;';
         } else {
           span.innerText = valText;
         }
         sel.style.setProperty('display', 'none', 'important');
+        if (isStation && sel.parentNode) {
+          Array.from(sel.parentNode.childNodes).forEach(n => {
+            if (n.nodeType === 3 && !n.textContent.trim()) n.textContent = '';
+          });
+        }
         sel.parentNode.insertBefore(span, sel);
       });
 
@@ -12847,7 +12952,8 @@
           span.style.border = 'none';
           span.style.borderBottom = 'none';
           span.style.display = 'inline-block';
-          span.style.width = '100%';
+          span.style.width = 'auto';
+          span.style.whiteSpace = 'nowrap';
           span.style.textAlign = 'center';
           const posVal = (inp.value || '').trim();
           if (posVal) {
