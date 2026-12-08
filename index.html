@@ -3027,14 +3027,16 @@
       }
 
       .page .local-officer-pos-input,
-      .page .local-officer-custom-input {
+      .page .local-officer-custom-input,
+      .page .operator-custom-input {
         border: none !important;
         background: transparent !important;
         color: #000000 !important;
       }
 
       .page .local-officer-pos-input::placeholder,
-      .page .local-officer-custom-input::placeholder {
+      .page .local-officer-custom-input::placeholder,
+      .page .operator-custom-input::placeholder {
         color: transparent !important;
       }
     }
@@ -4003,6 +4005,80 @@
       background: #eff6ff;
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
     }
+    .pm-settings-hub-card.pm-hub-card-officers:hover {
+      border-color: #10b981;
+      background: #ecfdf5;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
+    }
+    .pm-off-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex: 0 0 auto;
+    }
+    .pm-off-row-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pm-off-row-card.is-edited {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+    .pm-off-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .pm-off-row-title {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .pm-off-row-sub {
+      font-size: 15px;
+      color: #64748b;
+    }
+    .pm-off-badge-edited {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #047857;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      padding: 1px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pm-off-inputs-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px;
+    }
+    .pm-off-inputs-grid.center-grid {
+      grid-template-columns: 1.1fr 1fr 1.2fr auto;
+      align-items: end;
+    }
+    .pm-off-field-label {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+    @media (max-width: 720px) {
+      .pm-off-inputs-grid,
+      .pm-off-inputs-grid.center-grid {
+        grid-template-columns: 1fr;
+      }
+    }
     .pm-settings-hub-card-head {
       display: flex;
       align-items: center;
@@ -4046,9 +4122,11 @@
     @media print {
       #pm-tpl-edit-banner,
       #pm-tpl-auth-modal,
+      #pm-delete-auth-modal,
       #pm-unified-settings-modal,
       #sf-drive-setup-modal,
-      #pm-tpl-editor-modal {
+      #pm-tpl-editor-modal,
+      #pm-officer-editor-modal {
         display: none !important;
       }
       .pm-tpl-seg,
@@ -4061,9 +4139,11 @@
     }
     .pdf-export-mode #pm-tpl-edit-banner,
     .pdf-export-mode #pm-tpl-auth-modal,
+    .pdf-export-mode #pm-delete-auth-modal,
     .pdf-export-mode #pm-unified-settings-modal,
     .pdf-export-mode #sf-drive-setup-modal,
-    .pdf-export-mode #pm-tpl-editor-modal {
+    .pdf-export-mode #pm-tpl-editor-modal,
+    .pdf-export-mode #pm-officer-editor-modal {
       display: none !important;
     }
     .pdf-export-mode .pm-tpl-seg,
@@ -4517,6 +4597,30 @@
       border-color: #3b82f6 !important;
     }
 
+    body.dark-mode:not(.pdf-export-mode) .pm-settings-hub-card.pm-hub-card-officers:hover {
+      background: #0d2b24 !important;
+      border-color: #10b981 !important;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .pm-off-row-card {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .pm-off-row-card.is-edited {
+      background: #0f2922 !important;
+      border-color: #10b981 !important;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .pm-off-row-title {
+      color: #f8fafc !important;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .pm-off-row-sub,
+    body.dark-mode:not(.pdf-export-mode) .pm-off-field-label {
+      color: #94a3b8 !important;
+    }
+
     body.dark-mode:not(.pdf-export-mode) .pm-settings-hub-title {
       color: #f8fafc !important;
     }
@@ -4726,6 +4830,7 @@
                   <span>🔢 ครั้งที่บำรุงรักษา</span>
                 </label>
                 <select id="sf-round-input" class="sf-select" style="font-weight: 700;" onchange="onSmartRoundInput(this.value)">
+                  <option value="">-- เว้นว่าง --</option>
                   <option value="1">ครั้งที่ 1</option>
                   <option value="2">ครั้งที่ 2</option>
                   <option value="3">ครั้งที่ 3</option>
@@ -4784,6 +4889,7 @@
             <select id="sf-operator-select" class="sf-select" onchange="onSmartOperatorChange(this.value)">
               <option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option>
             </select>
+            <input type="text" id="sf-operator-input" class="sf-input" style="display: none; margin-top: 6px;" placeholder="พิมพ์ชื่อเจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH)..." oninput="onSmartOperatorInput(this.value)">
           </div>
 
           <div class="sf-field">
@@ -4959,7 +5065,7 @@
             <div class="sig-body">
               <div class="sig-line-row"><span class="sig-line"></span></div>
               <div class="sig-name-row">
-                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><input type="text" class="dotted-input operator-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อผู้เข้าดำเนินการ..." oninput="onOperatorCustomInput(this.value)"><span>)</span>
               </div>
               <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
               <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
@@ -5443,7 +5549,7 @@
             <div class="sig-body">
               <div class="sig-line-row"><span class="sig-line"></span></div>
               <div class="sig-name-row">
-                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><input type="text" class="dotted-input operator-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อผู้เข้าดำเนินการ..." oninput="onOperatorCustomInput(this.value)"><span>)</span>
               </div>
               <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
               <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
@@ -5973,7 +6079,7 @@
             <div class="sig-body">
               <div class="sig-line-row"><span class="sig-line"></span></div>
               <div class="sig-name-row">
-                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><input type="text" class="dotted-input operator-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อผู้เข้าดำเนินการ..." oninput="onOperatorCustomInput(this.value)"><span>)</span>
               </div>
               <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
               <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
@@ -6595,7 +6701,7 @@
             <div class="sig-body">
               <div class="sig-line-row"><span class="sig-line"></span></div>
               <div class="sig-name-row">
-                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><input type="text" class="dotted-input operator-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อผู้เข้าดำเนินการ..." oninput="onOperatorCustomInput(this.value)"><span>)</span>
               </div>
               <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
               <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
@@ -6921,7 +7027,7 @@
             <div class="sig-body">
               <div class="sig-line-row"><span class="sig-line"></span></div>
               <div class="sig-name-row">
-                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><input type="text" class="dotted-input operator-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อผู้เข้าดำเนินการ..." oninput="onOperatorCustomInput(this.value)"><span>)</span>
               </div>
               <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
               <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
@@ -7218,7 +7324,7 @@
             <div class="sig-body">
               <div class="sig-line-row"><span class="sig-line"></span></div>
               <div class="sig-name-row">
-                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><span>)</span>
+                <span>(</span><select id="operator-select-1" class="dropdown-field sig-select nowrap" onchange="onOperatorSelect(this.value)"><option value="">-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --</option></select><input type="text" class="dotted-input operator-custom-input" style="display: none; width: 175px; text-align: center; font-weight: normal;" placeholder="พิมพ์ชื่อผู้เข้าดำเนินการ..." oninput="onOperatorCustomInput(this.value)"><span>)</span>
               </div>
               <div class="sig-sub-row nowrap">ผู้เข้าดำเนินการ</div>
               <div class="sig-sub-row nowrap">บริษัท ฟอร์ท คอร์ปอเรชั่น จำกัด (มหาชน)</div>
@@ -8063,7 +8169,7 @@
       </div>
 
       <div style="font-size: 17.5px; color: #475569; margin-bottom: 14px; line-height: 1.45;">
-        กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานเมนู <b>ตั้งค่า</b> (ตั้งค่าข้อมูลตาราง/ข้อความใต้รูปภาพ และ ตั้งค่า Drive)
+        กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานเมนู <b>ตั้งค่า</b> (ตั้งค่าข้อมูลตาราง/ข้อความใต้รูปภาพ, ตั้งค่าเจ้าหน้าที่รับผิดชอบในพื้นที่ และ ตั้งค่า Drive)
       </div>
 
       <form onsubmit="submitTemplatePassword(event); return false;" style="margin: 0;">
@@ -8094,9 +8200,49 @@
     </div>
   </div>
 
+  <!-- ================= DELETE REPORT PASSWORD MODAL (11223344) ================= -->
+  <div id="pm-delete-auth-modal" class="pm-tpl-modal-backdrop no-print" onclick="if(event.target === this) closeDeleteAuthModal()">
+    <div class="pm-tpl-modal-card" style="max-width: 480px; text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px;">
+        <div style="font-size: 21px; font-weight: 700; color: #dc2626; display: flex; align-items: center; gap: 8px;">
+          <span>🗑️</span> ยืนยันรหัสผ่านเพื่อลบไฟล์รายงาน
+        </div>
+        <button type="button" onclick="closeDeleteAuthModal()" style="background: none; border: none; font-size: 22px; cursor: pointer; color: #64748b;">✕</button>
+      </div>
+
+      <div id="pm-delete-auth-summary" style="font-size: 16.5px; color: #334155; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; line-height: 1.5;"></div>
+
+      <form onsubmit="submitDeleteAuthPassword(event); return false;" style="margin: 0;">
+        <div style="margin-bottom: 14px;">
+          <label for="pm-delete-password-input" style="display: block; font-size: 17.5px; font-weight: 700; color: #334155; margin-bottom: 6px;">
+            กรอกรหัสผ่านเพื่อยืนยันการลบ (Password)
+          </label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="pm-delete-password-input" class="pm-ed-input" style="width: 100%; padding: 9px 42px 9px 12px; font-size: 19px; border-radius: 8px;" placeholder="กรอกรหัสผ่าน..." autocomplete="off">
+            <button type="button" id="pm-delete-eye-btn" onclick="toggleDeletePasswordVisibility()" style="position: absolute; right: 10px; background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px; color: #64748b;" title="แสดง/ซ่อนรหัสผ่าน">
+              👁️
+            </button>
+          </div>
+          <div id="pm-delete-auth-error" style="display: none; color: #dc2626; font-size: 16px; font-weight: 700; margin-top: 8px; padding: 6px 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px;">
+            ⚠️ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px;">
+          <button type="button" class="pm-tpl-act-btn" onclick="closeDeleteAuthModal()" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">
+            ยกเลิก
+          </button>
+          <button type="submit" class="pm-tpl-act-btn" style="background: #dc2626; color: #ffffff; border: none; padding: 6px 20px;">
+            🗑️ ยืนยันลบไฟล์
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= UNIFIED SETTINGS HUB MODAL (เมนูตั้งค่า) ================= -->
   <div id="pm-unified-settings-modal" class="pm-tpl-modal-backdrop no-print" onclick="if(event.target === this) closeUnifiedSettingsModal()">
-    <div class="pm-tpl-modal-card" style="max-width: 620px; text-align: left;">
+    <div class="pm-tpl-modal-card" style="max-width: 620px; text-align: left; overflow-y: auto;">
       <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
         <div style="display: flex; align-items: center; gap: 10px;">
           <span style="font-size: 26px;">⚙️</span>
@@ -8131,7 +8277,26 @@
           </div>
         </div>
 
-        <!-- หมวดที่ 2: ตั้งค่า Drive -->
+        <!-- หมวดที่ 2: ตั้งค่าเจ้าหน้าที่รับผิดชอบในพื้นที่ -->
+        <div class="pm-settings-hub-card pm-hub-card-officers">
+          <div class="pm-settings-hub-card-head">
+            <span class="pm-settings-hub-icon" style="background: #d1fae5; color: #059669;">👤</span>
+            <div>
+              <div class="pm-settings-hub-title">ตั้งค่าเจ้าหน้าที่รับผิดชอบในพื้นที่</div>
+              <div class="pm-settings-hub-sub">แก้ไขชื่อ เจ้าหน้าที่รับผิดชอบในพื้นที่ และ ตำแหน่ง ให้เป็นปัจจุบัน</div>
+            </div>
+          </div>
+          <div class="pm-settings-hub-desc">
+            แก้ไขชื่อและตำแหน่งของเจ้าหน้าที่ประจำสถานีลูกข่าย (181 สถานี), เจ้าหน้าที่ศูนย์สื่อสารฯ และเจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH) เมื่อกดบันทึกจะอัปเดตเป็นข้อมูลปัจจุบันและซิงค์ออนไลน์ให้ทุกคนทันที
+          </div>
+          <div class="pm-settings-hub-actions">
+            <button type="button" id="btn-hub-officer-edit" class="pm-tpl-act-btn" onclick="openOfficerEditorFromSettings()" style="background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border: 1px solid #065f46; width: 100%; justify-content: center;">
+              👤 แก้ไขชื่อเจ้าหน้าที่และตำแหน่ง
+            </button>
+          </div>
+        </div>
+
+        <!-- หมวดที่ 3: ตั้งค่า Drive -->
         <div class="pm-settings-hub-card pm-hub-card-drive">
           <div class="pm-settings-hub-card-head">
             <span class="pm-settings-hub-icon" style="background: #dbeafe; color: #2563eb;">☁️</span>
@@ -8205,6 +8370,77 @@
     </div>
   </div>
 
+  <!-- ================= LOCAL OFFICER & POSITION MANAGER MODAL ================= -->
+  <div id="pm-officer-editor-modal" class="pm-tpl-modal-backdrop no-print" onclick="if(event.target === this) closeOfficerEditorModal()">
+    <div class="pm-tpl-modal-card" style="width: 95%; max-width: 960px; height: 90vh; max-height: 90vh; display: flex; flex-direction: column; text-align: left; box-sizing: border-box;">
+      <div style="flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+        <div>
+          <div style="font-size: 22px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+            <span>👤</span> จัดการเจ้าหน้าที่รับผิดชอบในพื้นที่ และ ตำแหน่ง
+          </div>
+          <div style="font-size: 16px; color: #64748b;">
+            แก้ไขชื่อและตำแหน่งให้เป็นปัจจุบัน แล้วกดปุ่ม "บันทึกข้อมูลเป็นปัจจุบัน" เพื่ออัปเดตและซิงค์ออนไลน์ทันที
+          </div>
+        </div>
+        <button type="button" onclick="closeOfficerEditorModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b;">✕</button>
+      </div>
+
+      <div id="pm-off-tabs" class="pm-ed-tabs" style="flex: 0 0 auto;">
+        <button type="button" class="pm-ed-tab active" id="pm-off-tab-stations" onclick="switchOfficerEditorTab('stations')">
+          📻 เจ้าหน้าที่ประจำสถานีลูกข่าย (181 สถานี)
+        </button>
+        <button type="button" class="pm-ed-tab" id="pm-off-tab-centers" onclick="switchOfficerEditorTab('centers')">
+          🏢 เจ้าหน้าที่ศูนย์สื่อสารฯ
+        </button>
+        <button type="button" class="pm-ed-tab" id="pm-off-tab-forth" onclick="switchOfficerEditorTab('forth')">
+          👷 เจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH)
+        </button>
+      </div>
+
+      <div class="pm-off-filter-bar">
+        <input type="text" id="pm-off-search-input" class="pm-ed-input" style="flex: 1 1 240px; height: 38px;" placeholder="🔍 ค้นหาชื่อสถานี, ตำบล/อำเภอ/จังหวัด หรือชื่อเจ้าหน้าที่..." oninput="renderOfficerEditorBody()">
+        <select id="pm-off-filter-select" class="pm-ed-input" style="flex: 0 1 240px; height: 38px; cursor: pointer;" onchange="renderOfficerEditorBody()">
+          <option value="">-- ทั้งหมด --</option>
+        </select>
+        <button type="button" id="pm-off-add-btn" class="pm-tpl-act-btn" onclick="addOfficerInModal()" style="display: none; background: #059669; color: #ffffff; border: none; height: 38px;">
+          + เพิ่มรายชื่อ
+        </button>
+        <span id="pm-off-count-badge" style="font-size: 15.5px; font-weight: 700; color: #475569; white-space: nowrap;"></span>
+      </div>
+
+      <datalist id="pm-off-pos-suggestions">
+        <option value="ผู้ใหญ่บ้าน"></option>
+        <option value="กำนัน"></option>
+        <option value="ผู้ช่วยผู้ใหญ่บ้าน"></option>
+        <option value="สารวัตรกำนัน"></option>
+        <option value="นายช่างไฟฟ้าชำนาญงาน"></option>
+        <option value="นายช่างไฟฟ้าปฏิบัติงาน"></option>
+      </datalist>
+
+      <div id="pm-off-body" class="pm-ed-scroll-body"></div>
+
+      <div style="flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="pm-tpl-act-btn" onclick="backToUnifiedSettingsFromOfficers()" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;">
+            ← กลับเมนูตั้งค่า
+          </button>
+          <span id="pm-off-sync-status" style="font-size: 16px; color: #047857; font-weight: 700;"></span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="pm-tpl-act-btn pm-tpl-act-reset" onclick="resetOfficersInModal()">
+            🔄 คืนค่าเริ่มต้น
+          </button>
+          <button type="button" class="pm-tpl-act-btn" onclick="closeOfficerEditorModal()" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">
+            ปิดหน้าต่าง
+          </button>
+          <button type="button" id="btn-save-officers-modal" class="pm-tpl-act-btn pm-tpl-act-save" onclick="saveOfficerEditorModal()">
+            💾 บันทึกข้อมูลเป็นปัจจุบัน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 <script>
     const RADIO_SUBSTATION_DATA = [
       {
@@ -8215,7 +8451,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.601033 , 99.615861",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสหภูมิ โตอาจ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 2,
@@ -8225,7 +8463,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.588587 , 99.638117",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมหวัง บุปผา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 3,
@@ -8235,7 +8475,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.567454 , 99.634531",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเวียง ศรีพุญเพ็ง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 4,
@@ -8245,7 +8487,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.625292 , 99.652235",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวน้ำทิพย์ เมียงชัย",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 5,
@@ -8255,7 +8499,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.477975 , 99.653895",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวฉวี โพธิ์หิรัญ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 6,
@@ -8265,7 +8511,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.532685 , 99.649881",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวจุฑามาศ เวทยานนท์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 7,
@@ -8275,7 +8523,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.494989 , 99.673001",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวศิริมา ห้วยหงษ์ทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 8,
@@ -8285,7 +8535,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.515210 , 99.633163",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุชาติ กลับสงวน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 9,
@@ -8295,7 +8547,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.486867 , 99.695016",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวธิดา พูนเงิน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 10,
@@ -8305,7 +8559,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.448948 , 99.723167",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเจ็ก จีนจันทร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 11,
@@ -8315,7 +8571,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.421935 , 99.727385",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเสรีย์ หงษ์โต",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 12,
@@ -8325,7 +8583,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.435006 , 99.735956",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายมานะ สังข์ทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 13,
@@ -8335,7 +8595,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.481615 , 99.745157",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายรมยกร ศรีรัตน์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 14,
@@ -8345,7 +8607,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.446396 , 99.667616",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายศักดิ์ชาย ปุยสมุทร",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 15,
@@ -8355,7 +8619,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.406573 , 99.741555",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายธีรภัทร์ มณีนิล",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 16,
@@ -8365,7 +8631,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.359956 , 99.672070",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายภคพล สืบเรือง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 17,
@@ -8375,7 +8643,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.396920 , 99.666640",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเมฆินทร์ นกดำ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 18,
@@ -8385,7 +8655,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.379446 , 99.647717",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายประวิทย์ ใคร่ครวญ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 19,
@@ -8395,7 +8667,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.358156 , 99.663729",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมาน บุตรพุ่ม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 20,
@@ -8405,7 +8679,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.376531 , 99.675022",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "ธีรวัจน์ ปทุมสูต",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 21,
@@ -8415,7 +8691,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.362260 , 99.668808",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายตำหนิ สืบเนียม",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 22,
@@ -8425,7 +8703,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.391267 , 99.692071",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสนาน ทับทิมใส",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 23,
@@ -8435,7 +8715,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.373447 , 99.644687",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายประเวทย์ พยัคฆวงค์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 24,
@@ -8445,7 +8727,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.379073 , 99.654609",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุบรรณ แผนสมบรณ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 25,
@@ -8455,7 +8739,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.408834 , 99.644617",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายอดุลย์ ใจชื้น",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 26,
@@ -8465,7 +8751,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.374583 , 99.736028",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมชาย ใจยงค์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 27,
@@ -8475,7 +8763,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.365289 , 99.727479",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายถวัลย์ มณฑา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 28,
@@ -8485,7 +8775,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.391364 , 99.746643",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายอนันต์ แก้วบุญเพิ่ม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 29,
@@ -8495,7 +8787,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.365251 , 99.716418",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมยศ เชาว์รักษ์",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 30,
@@ -8505,7 +8799,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)",
         zoneShort: "ศสส.ปค.เขต 11 (เพชรบุรี)",
         coords: "14.376645 , 99.738811",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุพรรณ นวกวงศ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 31,
@@ -8515,7 +8811,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.957500 , 99.384280",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเศกสรรณ์ แก้วโสภณ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 32,
@@ -8525,7 +8823,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.952680 , 99.357930",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวนัฐกาญ สอนเครือ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 33,
@@ -8535,7 +8835,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.946070 , 99.413360",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสำเริง จอมทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 34,
@@ -8545,7 +8847,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.932050 , 99.387860",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายประกอบ สุวรไตร",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 35,
@@ -8555,7 +8859,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.919130 , 99.401450",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายปัญญา เกษกำจร",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 36,
@@ -8565,7 +8871,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.927490 , 99.422960",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นางนิอร คำสิงห์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 37,
@@ -8575,7 +8883,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.105584 , 99.371336",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางวิลัยวรรณ์ ใจเฉย",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 38,
@@ -8585,7 +8895,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.072842 , 99.372585",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสิงห์ทอง เบื้องบน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 39,
@@ -8595,7 +8907,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.062110 , 99.383890",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายมานะ โพธิ์ทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 40,
@@ -8605,7 +8919,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.995090 , 99.364740",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายประยูร กามขุนทด",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 41,
@@ -8615,7 +8931,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.034170 , 99.396630",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายรัตนศักดิ์ มีเศษ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 42,
@@ -8625,7 +8943,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.022140 , 99.368820",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิรัตน์ โสพิมพา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 43,
@@ -8635,7 +8955,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.998980 , 99.372840",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเสรี บุญหนา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 44,
@@ -8645,7 +8967,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "15.978040 , 99.381150",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุริยัน หาญเพชร",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 45,
@@ -8655,7 +8979,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.054590 , 99.356040",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสัมฤทธิ์ ดาสาลี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 46,
@@ -8665,7 +8991,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)",
         zoneShort: "ศสส.ปค.เขต 3 (ส่วนแยกตาก)",
         coords: "16.030210 , 99.375370",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวคิด กุลมล",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 47,
@@ -8675,7 +9003,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.904047 , 102.743676",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมคิด เย็นกลาง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 48,
@@ -8685,7 +9015,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.904761 , 102.753673",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายธนากร โมกข์ศิริ",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 49,
@@ -8695,7 +9027,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.867854 , 102.735958",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสาคร สีสอนเหม่น",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 50,
@@ -8705,7 +9039,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.843475 , 102.743334",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางมุกดา ศรีคลัง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 51,
@@ -8715,7 +9051,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.955270 , 102.772855",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายทองเดช วงษาหาร",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 52,
@@ -8725,7 +9063,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.961724 , 102.753430",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายอานนท์ แก่นวงค์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 53,
@@ -8735,7 +9075,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.966858 , 102.741773",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิเชียร สุระคาย",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 54,
@@ -8745,7 +9087,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "17.011050 , 102.748608",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายปราการ ประโสกัง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 55,
@@ -8755,7 +9099,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "17.000993 , 102.758323",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายจรวัฒน์ กาฬพันธ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 56,
@@ -8765,7 +9111,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "17.017864 , 102.774529",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเสมอ โนนทิง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 57,
@@ -8775,7 +9123,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "17.010202 , 102.761785",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายทางสุข ประโสกัง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 58,
@@ -8785,7 +9135,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.990219 , 102.738676",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายบัญชา ชาวศรี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 59,
@@ -8795,7 +9147,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.832520 , 102.713399",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายอุดร ชาปัญญา",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 60,
@@ -8805,7 +9159,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.860218 , 102.684577",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวศศิวิมล สว่างทรวง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 61,
@@ -8815,7 +9171,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.829919 , 102.715727",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุทัศน์ กัญญาบัญดิษฐ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 62,
@@ -8825,7 +9183,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.865314 , 102.696280",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวินัย เพ็งพิทักษ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 63,
@@ -8835,7 +9195,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.882374 , 102.678346",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสามารถ สิทธิบุ่น",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 64,
@@ -8845,7 +9207,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.833564 , 102.710701",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายมรกต ชาปัญญา",
+        localOfficerPos: "สารวัตรกำนัน"
       },
       {
         id: 65,
@@ -8855,7 +9219,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.916338 , 102.726440",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมยง ธงพรรษา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 66,
@@ -8865,7 +9231,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.922745 , 102.731572",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมบัติ คุณแก้ว",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 67,
@@ -8875,7 +9243,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.918014 , 102.732588",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายนริน ขุนอาจ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 68,
@@ -8885,7 +9255,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.881290 , 102.692133",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายอานนท์ โกมาลย์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 69,
@@ -8895,7 +9267,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.888770 , 102.687490",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายบังอร ชัยเจริญ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 70,
@@ -8905,7 +9279,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.934463 , 102.732706",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุรพงษ์ เพ็งพิทักษ์",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 71,
@@ -8915,7 +9291,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.895182 , 102.723007",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายบัวฮอง แก้วทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 72,
@@ -8925,7 +9303,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.904881 , 102.737468",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุรพล แก้วมาตร",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 73,
@@ -8935,7 +9315,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)",
         zoneShort: "ศสส.ปค.เขต 6 (ขอนแก่น)",
         coords: "16.886176 , 102.726844",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายพงษ์รัตน์ กงนอก",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 74,
@@ -8945,7 +9327,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.097761 , 102.024679",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายสุรชัย จอกทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 75,
@@ -8955,7 +9339,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.946886 , 102.032060",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายกำจัด จัตตุวงษ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 76,
@@ -8965,7 +9351,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.924694 , 102.036646",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายณัฐพล วรรณภักดี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 77,
@@ -8975,7 +9363,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.913201 , 102.050163",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายพิทักษ์ วรรณภักดี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 78,
@@ -8985,7 +9375,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.965629 , 102.081891",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสนิด แก้วสุข",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 79,
@@ -8995,7 +9387,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.975223 , 102.081972",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมศักดิ์ ควรสถาน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 80,
@@ -9005,7 +9399,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.951472 , 102.054300",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายบรรเจิด คงแพทย์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 81,
@@ -9015,7 +9411,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.984774 , 102.055637",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายนนทวัช เต่าทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 82,
@@ -9025,7 +9423,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.004387 , 102.073627",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นางสาวมะลิวัลย์ อ่อนละออ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 83,
@@ -9035,7 +9435,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.036558 , 102.024155",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมบัติ แก้วงาม",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 84,
@@ -9045,7 +9447,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.988822 , 102.037911",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางปราณี วิเศษ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 85,
@@ -9055,7 +9459,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.033385 , 102.075078",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางกัญนิถา น้อยชิน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 86,
@@ -9065,7 +9471,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.049575 , 102.039971",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุเทพ บุตรนิลพลอย",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 87,
@@ -9075,7 +9483,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.040522 , 102.051637",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายยอดชาย สำรวมจิต",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 88,
@@ -9085,7 +9495,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "13.019843 , 102.078428",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมยศ สุขอิ่ม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 89,
@@ -9095,7 +9507,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)",
         zoneShort: "ศสส.ปค.เขต 5 (จันทบุรี)",
         coords: "12.936203 , 102.072575",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายชุมพล งามล้วน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 90,
@@ -9105,7 +9519,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.499020 , 99.739440",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายพรชัย โออินทร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 91,
@@ -9115,7 +9531,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.564470 , 99.772120",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายนาคินทร์ แก้วเพ็ง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 92,
@@ -9125,7 +9543,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.502050 , 99.751190",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายปรีชา แป้นไทย",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 93,
@@ -9135,7 +9555,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.529738 , 99.759937",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายนฤชัย ชูทิพย์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 94,
@@ -9145,7 +9567,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.537420 , 99.763360",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิสุทธิ์ จันทร์มัด",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 95,
@@ -9155,7 +9579,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.497620 , 99.771690",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายกติ แต้มประสิทธ์",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 96,
@@ -9165,7 +9591,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.532300 , 99.754870",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเนาวรัตน์ ชัยเพ็ชร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 97,
@@ -9175,7 +9603,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.550700 , 99.769220",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายศุภกิจ เรือนแก้ว",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 98,
@@ -9185,7 +9615,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.612940 , 99.736350",
-        poleHeight: "30"
+        poleHeight: "30",
+        localOfficer: "นายสมหมาย นวนแก้ว",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 99,
@@ -9195,7 +9627,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.591230 , 99.733190",
-        poleHeight: "30"
+        poleHeight: "30",
+        localOfficer: "นายสุชาติ แท่นดี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 100,
@@ -9205,7 +9639,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.468955 , 99.762663",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิศรุตม์ ตับเหล็ก",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 101,
@@ -9215,7 +9651,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.476330 , 99.764160",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายพัฒนา ชัยเพ็ชร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 102,
@@ -9225,7 +9663,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.456250 , 99.786010",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุนัน เมืองพูล",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 103,
@@ -9235,7 +9675,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.472620 , 99.785420",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายหนูอิ่ม ปานนิล",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 104,
@@ -9245,7 +9687,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.478430 , 99.753620",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวยุพรัตน์ จิตร์สุวรรณ",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 105,
@@ -9255,7 +9699,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.439445 , 99.790954",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวรรณา ชูทิ่ง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 106,
@@ -9265,7 +9711,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "7.438369 , 99.768198",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายศุภสิน โพชสาลี",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 107,
@@ -9275,7 +9723,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.513409 , 101.744578",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายประภา เสาร์วงศ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 108,
@@ -9285,7 +9735,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.511159 , 101.700448",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางฐิติมา ด่านแก้ว",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 109,
@@ -9295,7 +9747,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.465441 , 101.715668",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายศีลธรรม ทองราช",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 110,
@@ -9305,7 +9759,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.481290 , 101.692247",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเดชศักดิ์ แย้มยิ้ม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 111,
@@ -9315,7 +9771,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.460085 , 101.704039",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวศรีอุทัย รอดบำรุง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 112,
@@ -9325,7 +9783,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.492825 , 101.682979",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาววรัชญาน์ วงษ์ทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 113,
@@ -9335,7 +9795,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.480409 , 101.726500",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางบงกชศมน คำมี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 114,
@@ -9345,7 +9807,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.487357 , 101.714298",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายชะนะ หารเอี่ยม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 115,
@@ -9355,7 +9819,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.517026 , 101.681676",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวพนม นวลออ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 116,
@@ -9365,7 +9831,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.529034 , 101.741417",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางธนฉัตร วิเศษสังข์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 117,
@@ -9375,7 +9843,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.560361 , 101.726250",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสุภัตรา สร้อยเพ็ชร",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 118,
@@ -9385,7 +9855,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.517771 , 101.753966",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวอนุสรา เปลื้องกลาง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 119,
@@ -9395,7 +9867,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.546567 , 101.721562",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายประหยัด ฉัตรตะขบ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 120,
@@ -9405,7 +9879,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.392107 , 101.692936",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางอรุณ แก้วสามัคคี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 121,
@@ -9415,7 +9891,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.486325 , 101.772957",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุชาติ ปินปก",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 122,
@@ -9425,7 +9903,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.453190 , 101.730850",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางจรัญ พันธ์จันดี",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 123,
@@ -9435,7 +9915,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.437371 , 101.702190",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายจีระศักดิ์ มุ่งค้ำกลาง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 124,
@@ -9445,7 +9927,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.421233 , 101.700120",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายสมชาย จำปา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 125,
@@ -9455,7 +9939,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.438013 , 101.677589",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "กำนันสมศักดิ์ โจษกลาง",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 126,
@@ -9465,7 +9951,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.432161 , 101.677780",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายจารุพัฒน์ ตาดทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 127,
@@ -9475,7 +9963,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.476610 , 101.686973",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวสุธิษา ประชาพันธ์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 128,
@@ -9485,7 +9975,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.450809 , 101.744513",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายมุลนา วัฒนชัย",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 129,
@@ -9495,7 +9987,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.409393 , 101.685069",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางพิกุล คำจันทึก",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 130,
@@ -9505,7 +9999,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)",
         zoneShort: "ศสส.ปค.เขต 16 (บุรีรัมย์)",
         coords: "14.492754 , 101.775826",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสายทอง สมรูป",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 131,
@@ -9515,7 +10011,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.193024 , 100.250653",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางวัชรีภรณ์ ภูมิสุข",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 132,
@@ -9525,7 +10023,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.210403 , 100.232902",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเกรียงไกร ชูสุข",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 133,
@@ -9535,7 +10035,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.209216 , 100.237001",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวรรณไชย แพรกปาน",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 134,
@@ -9545,7 +10047,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.220960 , 100.241470",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิกิจ ชูสุข",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 135,
@@ -9555,7 +10059,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.208360 , 100.251410",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิชาญ นวลขาว",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 136,
@@ -9565,7 +10071,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.222903 , 100.245957",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายมณี อ่อนศรีทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 137,
@@ -9575,7 +10083,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.223698 , 100.260198",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายณัฐพงศ์ นาคดำ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 138,
@@ -9585,7 +10095,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.235181 , 100.279400",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายอรรถพล ปฐมสุวรรกุล",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 139,
@@ -9595,7 +10107,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.206482 , 100.263253",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิรวุธ ส่องเมืองสุข",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 140,
@@ -9605,7 +10119,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.194579 , 100.257889",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมชาย โปนะทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 141,
@@ -9615,7 +10131,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.185152 , 100.287770",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายศิลา วัดล่อง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 142,
@@ -9625,7 +10143,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.259448 , 100.263515",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางกมลทิพย์ ปาระมาศ",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 143,
@@ -9635,7 +10155,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.240806 , 100.268612",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุพจน์ ธรรมรัตน์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 144,
@@ -9645,7 +10167,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.210070 , 100.211305",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายโกมล แพรกปาน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 145,
@@ -9655,7 +10179,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.201472 , 100.217994",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายชิราวุธ ฝอยทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 146,
@@ -9665,7 +10191,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.220043 , 100.218995",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายรุ่งนิรันต์ ฝอยทอง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 147,
@@ -9675,7 +10203,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.171971 , 100.261365",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายปติศักดิ์ ขุนทองจันทร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 148,
@@ -9685,7 +10215,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.146675 , 100.271172",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมพร ใหม่ยิ้ม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 149,
@@ -9695,7 +10227,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.174757 , 100.249465",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายโกษา ชูสุข",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 150,
@@ -9705,7 +10239,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)",
         zoneShort: "ศสส.ปค.เขต 9 (ส่วนแยกนครศรีธรรมราช)",
         coords: "8.144342 , 100.268788",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมพร เพชรชูช่วย",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 151,
@@ -9715,7 +10251,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)",
         zoneShort: "ศสส.ปค.เขต 4 (นครสวรรค์)",
         coords: "15.972100 , 100.708423",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุภชัย นิเวศสุขกำ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 152,
@@ -9725,7 +10263,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)",
         zoneShort: "ศสส.ปค.เขต 4 (นครสวรรค์)",
         coords: "15.971800 , 100.682300",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสมนึก ธงชัย",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 153,
@@ -9735,7 +10275,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)",
         zoneShort: "ศสส.ปค.เขต 4 (นครสวรรค์)",
         coords: "15.987210 , 100.694820",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายมงคล พระอินทร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 154,
@@ -9745,7 +10287,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)",
         zoneShort: "ศสส.ปค.เขต 4 (นครสวรรค์)",
         coords: "15.961670 , 100.746430",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางวันเพ็ญ คำดา",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 155,
@@ -9755,7 +10299,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 4 (นครสวรรค์)",
         zoneShort: "ศสส.ปค.เขต 4 (นครสวรรค์)",
         coords: "15.990300 , 100.729700",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวสมคิด ศรีเขียว",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 156,
@@ -9765,7 +10311,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.038831 , 100.626155",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวอัจราพรรณ บุญศรี",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 157,
@@ -9775,7 +10323,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.030031 , 100.666606",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิศิษฐ์ โพธิวัฒตะ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 158,
@@ -9785,7 +10335,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.024733 , 100.686663",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมศักดิ์ มั้นปลี",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 159,
@@ -9795,7 +10347,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.030507 , 100.655966",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสำราญ ศรีคูณ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 160,
@@ -9805,7 +10359,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.024312 , 100.884216",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมาน โกษาจันทร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 161,
@@ -9815,7 +10371,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.012896 , 100.774365",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายภูเพชร ทองประเสริฐแสง",
+        localOfficerPos: "สารวัตรกำนัน"
       },
       {
         id: 162,
@@ -9825,7 +10383,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.001085 , 100.778578",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสิทธิชัย ลำภูพวง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 163,
@@ -9835,7 +10395,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.035798 , 100.825433",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายภูวนารถ คำเล็ก",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 164,
@@ -9845,7 +10407,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.995167 , 100.802454",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวีรยุทธ์ ลำภูพวง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 165,
@@ -9855,7 +10419,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.930781 , 100.828569",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นาวสาวสายรุ้ง ศรีมงคง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 166,
@@ -9865,7 +10431,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.941622 , 100.854821",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวรัตติญา พรมรัตน์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 167,
@@ -9875,7 +10443,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.961283 , 100.851661",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมปอง ลอยลม",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 168,
@@ -9885,7 +10455,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.930459 , 100.842000",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมหมาย หอมจำปี",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 169,
@@ -9895,7 +10467,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.960767 , 100.789246",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสมศักดิ์ ภู่บุญ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 170,
@@ -9905,7 +10479,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.018118 , 100.855870",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางนาตยา หละวัน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 171,
@@ -9915,7 +10491,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.962597 , 100.823078",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางอภิญญา บุญแก้ว",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 172,
@@ -9925,7 +10503,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.008540 , 100.821383",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายเอม ทองพานิช",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 173,
@@ -9935,7 +10515,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.952841 , 100.813614",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายสุนทร พิมใจ",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 174,
@@ -9945,7 +10527,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.933692 , 100.823031",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางผ่องภัสสร พาราสี",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 175,
@@ -9955,7 +10539,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.974875 , 100.871084",
-        poleHeight: "18"
+        poleHeight: "18",
+        localOfficer: "นายสิทธิชัย ทองไสล",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 176,
@@ -9965,7 +10551,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.967283 , 100.814234",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางรุ่งทิพย์ เจตนเสน",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 177,
@@ -9975,7 +10563,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.036973 , 100.856650",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายวิฑูรย์ ผูกฟัก",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 178,
@@ -9985,7 +10575,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.979997 , 100.842645",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายจักกฤช สุกใส",
+        localOfficerPos: "กำนัน"
       },
       {
         id: 179,
@@ -9995,7 +10587,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.943946 , 100.844291",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นายกมนทรรศน์ ศรีทรงเมือง",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       },
       {
         id: 180,
@@ -10005,7 +10599,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "16.045030 , 100.840645",
-        poleHeight: "9"
+        poleHeight: "9",
+        localOfficer: "นางสาวนันทกานต์ มีรัตน์",
+        localOfficerPos: "ผู้ช่วยผู้ใหญ่บ้าน"
       },
       {
         id: 181,
@@ -10015,7 +10611,9 @@
         zoneFull: "ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)",
         zoneShort: "ศสส.ปค.เขต 3 (พิษณุโลก)",
         coords: "15.977772 , 100.896700",
-        poleHeight: "30"
+        poleHeight: "30",
+        localOfficer: "นายอาทิตย์ ทองอินทร์",
+        localOfficerPos: "ผู้ใหญ่บ้าน"
       }
     ];
 
@@ -11001,7 +11599,7 @@
           if (inp.id === 'p1-round') {
             const sfRound = document.getElementById('sf-round-input');
             const cleanVal = inp.value.replace(/[^0-9]/g, '');
-            if (sfRound && cleanVal && sfRound.value !== cleanVal) {
+            if (sfRound && sfRound.value !== cleanVal) {
               sfRound.value = cleanVal;
             }
             ['p2-round', 'p3-round', 'p4-round', 'p5-round', 'p6-round'].forEach(id => {
@@ -11056,23 +11654,24 @@
         sfDate.value = a4Date.value || '';
       }
 
-      // 4. Sync Operator Select
+      // 4. Sync Operator Select & Custom Input
       const sfOpSel = document.getElementById('sf-operator-select');
+      const sfOpInp = document.getElementById('sf-operator-input');
       const a4OpSel = document.getElementById('operator-select-1');
+      const a4OpCustom = document.querySelector('#page-1 .sig-col:nth-child(1) .operator-custom-input');
       if (sfOpSel) {
-        sfOpSel.innerHTML = '';
-        const emptyOpt = document.createElement('option');
-        emptyOpt.value = '';
-        emptyOpt.innerText = '-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --';
-        if (!a4OpSel || !a4OpSel.value) emptyOpt.selected = true;
-        sfOpSel.appendChild(emptyOpt);
-        TEAM_MEMBERS.forEach(name => {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.innerText = name;
-          if (a4OpSel && a4OpSel.value === name) opt.selected = true;
-          sfOpSel.appendChild(opt);
-        });
+        const curSelVal = a4OpSel ? a4OpSel.value : '';
+        const curCustomVal = a4OpCustom ? (a4OpCustom.value || '') : '';
+        populateOperatorDropdown(sfOpSel, curSelVal === '__CUSTOM__' ? '__CUSTOM__' : curSelVal);
+        if (sfOpInp) {
+          if (curSelVal === '__CUSTOM__') {
+            sfOpInp.style.display = 'block';
+            sfOpInp.value = curCustomVal;
+          } else {
+            sfOpInp.style.display = 'none';
+            sfOpInp.value = '';
+          }
+        }
       }
 
       // 5. Sync Local Officer Dropdown & Custom Input
@@ -11181,8 +11780,8 @@
               const actionsDiv = document.createElement('div');
               actionsDiv.className = 'sf-sec-actions';
 
-              // Button to mark this entire section Normal
-              const rowsInThisSection = [tr];
+              // Button to mark this entire section Normal (sub-items only, not main section header)
+              const rowsInThisSection = [];
               sectionRows = rowsInThisSection;
 
               const btnSecAll = document.createElement('button');
@@ -11190,6 +11789,8 @@
               btnSecAll.className = 'sf-btn-sec-normal';
               btnSecAll.innerText = '✓ ปกติทั้งหมวดนี้';
               btnSecAll.onclick = () => {
+                tr.cells[1].innerText = '';
+                tr.cells[2].innerText = '';
                 rowsInThisSection.forEach(r => {
                   r.cells[1].innerText = '✓';
                   r.cells[2].innerText = '';
@@ -11200,11 +11801,7 @@
                 showToast('ติ๊กปกติทั้งหมวดเรียบร้อยแล้ว ✓');
               };
 
-              // Section-level Normal/Abnormal status group
-              const secStatusGroup = createStatusToggleGroup(tr, normalTd, abnormalTd, null);
-
               actionsDiv.appendChild(btnSecAll);
-              actionsDiv.appendChild(secStatusGroup);
 
               secHeader.appendChild(titleDiv);
               secHeader.appendChild(actionsDiv);
@@ -11633,12 +12230,21 @@
       event.target.value = '';
     }
 
+    function isCheckableChecklistRow(r) {
+      if (!r || !r.cells || r.cells.length < 3 || !r.cells[1].classList.contains('cell-check')) return false;
+      const isSectionHeader = r.cells[0].classList.contains('sec-title');
+      if (!isSectionHeader) return true;
+      const nextTr = r.nextElementSibling;
+      const hasSubItems = !!(nextTr && nextTr.cells && nextTr.cells.length >= 4 && !nextTr.cells[0].classList.contains('sec-title'));
+      return !hasSubItems;
+    }
+
     function updateCompletionStats() {
       const rows = document.querySelectorAll('#a4-page-container .maintenance-table tbody tr');
       let totalRows = 0;
       let checkedRows = 0;
       rows.forEach(r => {
-        if (r.cells.length >= 3 && r.cells[1].classList.contains('cell-check')) {
+        if (isCheckableChecklistRow(r)) {
           totalRows++;
           if (r.cells[1].innerText.trim() === '✓' || r.cells[2].innerText.trim() === '✓') {
             checkedRows++;
@@ -11824,28 +12430,25 @@
       const sfRound = document.getElementById('sf-round-input');
       const roundNumbers = getAvailableRounds(REPORT_TYPE);
 
-      // Determine initial / requested value
-      let targetVal = (currentVal !== undefined && currentVal !== null && String(currentVal).trim() !== '')
-        ? String(currentVal).replace(/[^0-9]/g, '')
-        : '';
-
-      if (!targetVal && sfRound && sfRound.value) {
-        targetVal = String(sfRound.value).replace(/[^0-9]/g, '');
-      }
-      if (!targetVal) {
-        const p1Round = document.getElementById('p1-round');
-        if (p1Round && p1Round.value) targetVal = String(p1Round.value).replace(/[^0-9]/g, '');
-      }
-
-      const numVal = parseInt(targetVal, 10);
-      if (!numVal || !roundNumbers.includes(numVal)) {
-        targetVal = String(roundNumbers[0]);
+      let targetVal = '';
+      if (currentVal !== undefined && currentVal !== null) {
+        targetVal = String(currentVal).replace(/[^0-9]/g, '');
       } else {
-        targetVal = String(numVal);
+        const p1Round = document.getElementById('p1-round');
+        if (p1Round && p1Round.value) {
+          targetVal = String(p1Round.value).replace(/[^0-9]/g, '');
+        } else if (sfRound && sfRound.value) {
+          targetVal = String(sfRound.value).replace(/[^0-9]/g, '');
+        }
+      }
+
+      if (targetVal !== '') {
+        const numVal = parseInt(targetVal, 10);
+        targetVal = (numVal && roundNumbers.includes(numVal)) ? String(numVal) : '';
       }
 
       if (sfRound) {
-        let html = '';
+        let html = `<option value="" ${targetVal === '' ? 'selected' : ''}>-- เว้นว่าง --</option>`;
         roundNumbers.forEach(n => {
           const isSel = (String(n) === String(targetVal));
           html += `<option value="${n}" ${isSel ? 'selected' : ''}>ครั้งที่ ${n}</option>`;
@@ -11865,7 +12468,7 @@
 
     function onSmartRoundInput(val) {
       const sfRound = document.getElementById('sf-round-input');
-      const cleanVal = String(val).replace(/[^0-9]/g, '') || String(val);
+      const cleanVal = String(val || '').replace(/[^0-9]/g, '');
       if (sfRound && sfRound.value !== cleanVal) sfRound.value = cleanVal;
       ['p1-round', 'p2-round', 'p3-round', 'p4-round', 'p5-round', 'p6-round'].forEach(id => {
         const el = document.getElementById(id);
@@ -11942,7 +12545,15 @@
     }
 
     function onSmartOperatorChange(name) {
-      onOperatorSelect(name);
+      applyOperatorState(name, name === '__CUSTOM__' ? 'sf' : null);
+      autoSave();
+    }
+
+    function onSmartOperatorInput(val) {
+      document.querySelectorAll('#a4-page-container .operator-custom-input').forEach(inp => {
+        inp.value = val;
+      });
+      autoSave();
     }
 
     function normalizeZoneKey(zoneText) {
@@ -11985,9 +12596,23 @@
       return CENTER_OFFICERS;
     }
 
+    function getActiveStationLocalOfficer() {
+      if (!currentSelectedStation || !Array.isArray(STATIONS_DATA)) return null;
+      const st = STATIONS_DATA.find(s => s.name === currentSelectedStation);
+      if (st && st.localOfficer) {
+        return {
+          name: st.localOfficer,
+          position: st.localOfficerPos || '',
+          zone: st.zoneFull || ''
+        };
+      }
+      return null;
+    }
+
     function populateLocalOfficerDropdown(selEl, selectedVal, isSmartForm, zoneFilter) {
       if (!selEl) return;
       const officers = getFilteredCenterOfficers(zoneFilter);
+      const stationOfficer = getActiveStationLocalOfficer();
       selEl.innerHTML = '';
       const emptyOpt = document.createElement('option');
       emptyOpt.value = '';
@@ -11995,6 +12620,16 @@
         ? '-- เว้นว่าง (เพื่อเซ็นชื่อจริง) / เลือกเจ้าหน้าที่ศูนย์ฯ --'
         : '-- เลือกเจ้าหน้าที่ศูนย์ฯ (เว้นว่างได้) --';
       selEl.appendChild(emptyOpt);
+
+      if (stationOfficer) {
+        const stGroup = document.createElement('optgroup');
+        stGroup.label = 'เจ้าหน้าที่รับผิดชอบในพื้นที่ประจำสถานี';
+        const stOpt = document.createElement('option');
+        stOpt.value = stationOfficer.name;
+        stOpt.innerText = stationOfficer.name;
+        stGroup.appendChild(stOpt);
+        selEl.appendChild(stGroup);
+      }
 
       const zoneGroups = {};
       const zoneOrder = [];
@@ -12028,6 +12663,8 @@
         selEl.value = '';
       } else if (cleanVal === '__CUSTOM__') {
         selEl.value = '__CUSTOM__';
+      } else if (stationOfficer && stationOfficer.name === cleanVal) {
+        selEl.value = cleanVal;
       } else if (officers.some(o => o.name === cleanVal)) {
         selEl.value = cleanVal;
       } else if (CENTER_OFFICERS.some(o => o.name === cleanVal)) {
@@ -12043,12 +12680,14 @@
       const sfSel = document.getElementById('sf-local-officer-select');
       const curSelVal = a4Sel1 ? (a4Sel1.value || '') : (sfSel ? (sfSel.value || '') : '');
       const allowed = getFilteredCenterOfficers(zoneText);
+      const stationOfficer = getActiveStationLocalOfficer();
 
       let nextVal = curSelVal;
       let clearedMismatch = false;
       if (curSelVal && curSelVal !== '__CUSTOM__') {
+        const isStationOfficer = Boolean(stationOfficer && stationOfficer.name === curSelVal);
         const isKnownOfficer = CENTER_OFFICERS.some(o => o.name === curSelVal);
-        const isAllowedInZone = allowed.some(o => o.name === curSelVal);
+        const isAllowedInZone = isStationOfficer || allowed.some(o => o.name === curSelVal);
         if (isKnownOfficer && !isAllowedInZone) {
           nextVal = '';
           clearedMismatch = true;
@@ -12103,8 +12742,10 @@
       const cleanVal = (nameVal || '').trim();
       const activeZone = getActiveStationZone();
       const allowedOfficers = getFilteredCenterOfficers(activeZone);
-      const matchedAny = CENTER_OFFICERS.find(o => o.name === cleanVal);
-      const matched = allowedOfficers.find(o => o.name === cleanVal);
+      const stationOfficer = getActiveStationLocalOfficer();
+      const matchedStationOfficer = (stationOfficer && stationOfficer.name === cleanVal) ? stationOfficer : null;
+      const matchedAny = matchedStationOfficer || CENTER_OFFICERS.find(o => o.name === cleanVal);
+      const matched = matchedStationOfficer || allowedOfficers.find(o => o.name === cleanVal);
       const isZoneMismatch = Boolean(matchedAny && !matched);
       const isCustom = (cleanVal === '__CUSTOM__') || (cleanVal !== '' && !matchedAny);
 
@@ -12234,25 +12875,131 @@
     }
 
     // Core A4 Functions
+    function populateOperatorDropdown(selEl, selectedVal) {
+      if (!selEl) return;
+      selEl.innerHTML = '';
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = '';
+      emptyOpt.innerText = '-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --';
+      selEl.appendChild(emptyOpt);
+
+      TEAM_MEMBERS.forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.innerText = name;
+        selEl.appendChild(opt);
+      });
+
+      const customOpt = document.createElement('option');
+      customOpt.value = '__CUSTOM__';
+      customOpt.innerText = '✏️ พิมพ์ชื่อเอง (ไม่อยู่ในรายชื่อ)...';
+      selEl.appendChild(customOpt);
+
+      const cleanVal = (selectedVal || '').trim();
+      if (!cleanVal) {
+        selEl.value = '';
+      } else if (cleanVal === '__CUSTOM__') {
+        selEl.value = '__CUSTOM__';
+      } else if (TEAM_MEMBERS.includes(cleanVal)) {
+        selEl.value = cleanVal;
+      } else {
+        selEl.value = '__CUSTOM__';
+      }
+    }
+
     function initOperators() {
       const op1List = document.querySelectorAll('#operator-select-1, .sig-select');
-      if (!op1List.length) return;
       op1List.forEach(op1 => {
         const curVal = op1.value;
-        op1.innerHTML = '';
-        const emptyOpt = document.createElement('option');
-        emptyOpt.value = '';
-        emptyOpt.innerText = '-- กรุณาเลือกชื่อผู้เข้าดำเนินการ --';
-        if (!curVal) emptyOpt.selected = true;
-        op1.appendChild(emptyOpt);
-        TEAM_MEMBERS.forEach(name => {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.innerText = name;
-          if (curVal === name) opt.selected = true;
-          op1.appendChild(opt);
-        });
+        populateOperatorDropdown(op1, curVal);
+        if (op1.value !== '__CUSTOM__') {
+          op1.style.width = '';
+          op1.style.minWidth = '';
+        }
       });
+      const sfOp = document.getElementById('sf-operator-select');
+      if (sfOp) {
+        const curSf = sfOp.value;
+        populateOperatorDropdown(sfOp, curSf);
+      }
+    }
+
+    function getOperatorCurrentName() {
+      const a4Sel = document.getElementById('operator-select-1');
+      const a4Custom = document.querySelector('#page-1 .sig-col:nth-child(1) .operator-custom-input');
+      if (a4Sel) {
+        if (a4Sel.value === '__CUSTOM__') {
+          return a4Custom ? (a4Custom.value || '').trim() : '';
+        }
+        return (a4Sel.value || '').trim();
+      }
+      const sfSel = document.getElementById('sf-operator-select');
+      const sfInp = document.getElementById('sf-operator-input');
+      if (sfSel && sfSel.value === '__CUSTOM__') {
+        return sfInp ? (sfInp.value || '').trim() : '';
+      }
+      return sfSel ? (sfSel.value || '').trim() : '';
+    }
+
+    function applyOperatorState(nameVal, focusTarget) {
+      const cleanVal = (nameVal || '').trim();
+      const isMatched = cleanVal !== '' && TEAM_MEMBERS.includes(cleanVal);
+      const isCustom = (cleanVal === '__CUSTOM__') || (cleanVal !== '' && !isMatched);
+
+      const sfSel = document.getElementById('sf-operator-select');
+      const sfInp = document.getElementById('sf-operator-input');
+      const a4Sels = document.querySelectorAll('#operator-select-1, .sig-select');
+      const a4Customs = document.querySelectorAll('#a4-page-container .operator-custom-input');
+
+      if (isCustom) {
+        const customText = cleanVal === '__CUSTOM__' ? (sfInp ? sfInp.value : '') : cleanVal;
+        if (sfSel) sfSel.value = '__CUSTOM__';
+        a4Sels.forEach(s => {
+          s.value = '__CUSTOM__';
+          s.style.width = '24px';
+          s.style.minWidth = '24px';
+        });
+        if (sfInp) {
+          sfInp.style.display = 'block';
+          if (cleanVal !== '__CUSTOM__') sfInp.value = customText;
+          if (focusTarget === 'sf') setTimeout(() => sfInp.focus(), 30);
+        }
+        a4Customs.forEach(inp => {
+          inp.style.display = 'inline-block';
+          if (cleanVal !== '__CUSTOM__') inp.value = customText;
+          if (focusTarget === 'a4') setTimeout(() => inp.focus(), 30);
+        });
+      } else if (isMatched) {
+        if (sfSel) sfSel.value = cleanVal;
+        a4Sels.forEach(s => {
+          s.value = cleanVal;
+          s.style.width = '';
+          s.style.minWidth = '';
+        });
+        if (sfInp) {
+          sfInp.style.display = 'none';
+          sfInp.value = '';
+        }
+        a4Customs.forEach(inp => {
+          inp.style.display = 'none';
+          inp.value = '';
+        });
+      } else {
+        if (sfSel) sfSel.value = '';
+        a4Sels.forEach(s => {
+          s.value = '';
+          s.style.width = '';
+          s.style.minWidth = '';
+        });
+        if (sfInp) {
+          sfInp.style.display = 'none';
+          sfInp.value = '';
+        }
+        a4Customs.forEach(inp => {
+          inp.style.display = 'none';
+          inp.value = '';
+        });
+      }
     }
 
     function initStations() {
@@ -12340,6 +13087,7 @@
         });
         refreshLocalOfficerDropdownsForZone('', false);
         if (!isInitSync) {
+          applyLocalOfficerState('', true, null);
           applyStationEquipmentSN(REPORT_TYPE, '', false);
           buildSmartFormFromA4();
           updateCompletionStats();
@@ -12423,6 +13171,11 @@
       // Filter Local Officer dropdown strictly to this station's responsible zone
       refreshLocalOfficerDropdownsForZone(st.zoneFull || '', true);
 
+      // Auto-fill station-specific Local Officer & Position (from ลูกข่าย.xlsx)
+      if (!isInitSync && st.localOfficer) {
+        applyLocalOfficerState(st.localOfficer, true, null);
+      }
+
       // Auto-fill Equipment Serial Numbers from Google Sheet Inventory
       applyStationEquipmentSN(REPORT_TYPE, st.name, !!isInitSync);
       if (!isInitSync) {
@@ -12434,11 +13187,16 @@
     }
 
     function onOperatorSelect(name) {
-      document.querySelectorAll('#operator-select-1, .sig-select').forEach(op1 => {
-        if (op1 && op1.value !== (name || '')) op1.value = (name || '');
+      applyOperatorState(name, name === '__CUSTOM__' ? 'a4' : null);
+      autoSave();
+    }
+
+    function onOperatorCustomInput(val) {
+      const sfInp = document.getElementById('sf-operator-input');
+      if (sfInp && sfInp !== document.activeElement) sfInp.value = val;
+      document.querySelectorAll('#a4-page-container .operator-custom-input').forEach(inp => {
+        if (inp !== document.activeElement) inp.value = val;
       });
-      const sfOp = document.getElementById('sf-operator-select');
-      if (sfOp && sfOp.value !== (name || '')) sfOp.value = (name || '');
       autoSave();
     }
 
@@ -12521,7 +13279,9 @@
       const prov = (province || '').trim().toLowerCase();
       return STATIONS_DATA.filter(st => {
         const fullText = (st.name + ' ' + (st.location || '') + ' ' + (st.shortName || '') + ' ' + (st.zoneFull || '') + ' ' + (st.zoneShort || '')).toLowerCase();
-        return (!q || fullText.includes(q)) && (!prov || fullText.includes(prov));
+        const stProv = (extractProvinceFromStation(st) || '').trim().toLowerCase();
+        const matchesProv = !prov || (stProv ? (stProv === prov) : ((st.location || '') + ' ' + (st.shortName || '')).toLowerCase().includes(prov));
+        return (!q || fullText.includes(q)) && matchesProv;
       });
     }
 
@@ -12563,9 +13323,14 @@
       let count = 0;
       rows.forEach(r => {
         if (r.cells.length >= 3 && r.cells[1].classList.contains('cell-check')) {
-          r.cells[1].innerText = '✓';
-          r.cells[2].innerText = '';
-          count++;
+          if (isCheckableChecklistRow(r)) {
+            r.cells[1].innerText = '✓';
+            r.cells[2].innerText = '';
+            count++;
+          } else {
+            r.cells[1].innerText = '';
+            r.cells[2].innerText = '';
+          }
         }
       });
       autoSave();
@@ -12698,7 +13463,7 @@
       try {
         const data = {
           selectedStation: document.getElementById('station-select-p1')?.value,
-          selectedOperator: document.getElementById('operator-select-1')?.value,
+          selectedOperator: getOperatorCurrentName(),
           selectedLocalOfficer: getLocalOfficerCurrentName(),
           round: document.getElementById('p1-round')?.value,
           province: document.getElementById('sf-province-input')?.value || '',
@@ -12767,7 +13532,7 @@
           const sfProv = document.getElementById('sf-province-input');
           if (sfProv) sfProv.value = data.province;
         }
-        if (data.selectedOperator !== undefined) onOperatorSelect(data.selectedOperator);
+        if (data.selectedOperator !== undefined) applyOperatorState(data.selectedOperator, null);
 
         if (data.customLoc !== undefined && data.customLoc !== '') {
           const sfLoc = document.getElementById('sf-info-loc');
@@ -12942,12 +13707,7 @@
       document.querySelectorAll('#a4-page-container .editable-date, #a4-page-container #p1-date-span, #a4-page-container [id^="date-"]').forEach(el => el.innerText = '');
 
       // ล้างเจ้าหน้าที่ FORTH (ตั้งเป็น -- กรุณาเลือกชื่อผู้เข้าดำเนินการ --)
-      onOperatorSelect('');
-      const sfOp = document.getElementById('sf-operator-select');
-      if (sfOp) sfOp.value = '';
-      document.querySelectorAll('#operator-select-1, .sig-select').forEach(op1 => {
-        if (op1) op1.value = '';
-      });
+      applyOperatorState('', null);
 
       // ล้างเจ้าหน้าที่รับผิดชอบในพื้นที่และตำแหน่ง
       applyLocalOfficerState('', true, null);
@@ -13015,7 +13775,7 @@
         span.style.color = '#000000';
         span.style.fontSize = isStation ? '16px' : (isSigSel ? '15.5px' : '14px');
         span.style.whiteSpace = 'nowrap';
-        if (sel.classList.contains('local-officer-select') && sel.value === '__CUSTOM__') {
+        if ((sel.classList.contains('local-officer-select') || sel.classList.contains('sig-select')) && sel.value === '__CUSTOM__') {
           sel.style.setProperty('display', 'none', 'important');
           return;
         }
@@ -13039,7 +13799,7 @@
 
       document.querySelectorAll('#a4-page-container .page input[type="text"]').forEach(inp => {
         if (inp.id === 'station-search-input') return;
-        if (inp.classList.contains('local-officer-custom-input') && inp.style.display === 'none') return;
+        if ((inp.classList.contains('local-officer-custom-input') || inp.classList.contains('operator-custom-input')) && inp.style.display === 'none') return;
         const span = document.createElement('span');
         span.className = 'pdf-temp-span black-text';
         span.style.fontFamily = "'TH Sarabun New', sans-serif";
@@ -13085,7 +13845,7 @@
           span.style.textAlign = 'left';
           span.style.fontSize = '14px';
           span.style.lineHeight = '1.2';
-        } else if (inp.classList.contains('local-officer-custom-input')) {
+        } else if (inp.classList.contains('local-officer-custom-input') || inp.classList.contains('operator-custom-input')) {
           span.style.border = 'none';
           span.style.borderBottom = 'none';
           span.style.display = 'inline-block';
@@ -13134,7 +13894,7 @@
             span.style.textAlign = inp.style.textAlign || 'center';
           }
         }
-        if (!inp.classList.contains('local-officer-pos-input') && !inp.classList.contains('local-officer-custom-input')) {
+        if (!inp.classList.contains('local-officer-pos-input') && !inp.classList.contains('local-officer-custom-input') && !inp.classList.contains('operator-custom-input')) {
           span.innerText = inp.value || '';
         }
         inp.style.setProperty('display', 'none', 'important');
@@ -13217,6 +13977,9 @@
         if (inp.classList.contains('local-officer-custom-input')) {
           const loSel = document.getElementById('local-officer-select-1');
           inp.style.display = (loSel && loSel.value === '__CUSTOM__') ? 'inline-block' : 'none';
+        } else if (inp.classList.contains('operator-custom-input')) {
+          const opSel = document.getElementById('operator-select-1');
+          inp.style.display = (opSel && opSel.value === '__CUSTOM__') ? 'inline-block' : 'none';
         } else {
           inp.style.removeProperty('display');
         }
@@ -13252,7 +14015,7 @@
 
       // Set document.title to filename so browser automatically uses this name for "Save as PDF"
       const prevTitle = document.title;
-      const stName = (currentSelectedStation || 'สถานี').replace(/[\\/:*?"<>|\s]+/g, '_');
+      const stName = formatStationNameForFilename(currentSelectedStation);
       let prefix = 'รายงานการบำรุงรักษา_Analog_Gateway_';
       if (REPORT_TYPE === 'bs') prefix = 'รายงานการบำรุงรักษา_Base_Station_';
       else if (REPORT_TYPE === 'ms') prefix = 'รายงานการบำรุงรักษา_สถานีวิทยุลูกข่าย_';
@@ -13408,7 +14171,7 @@
         await new Promise(r => setTimeout(r, 80));
 
         const pages = Array.from(document.querySelectorAll('#a4-page-container .page'));
-        const stName = (currentSelectedStation || 'สถานี').replace(/[\\/:*?"<>|\s]+/g, '_');
+        const stName = formatStationNameForFilename(currentSelectedStation);
 
         let prefix = 'รายงานการบำรุงรักษา_Analog_Gateway_';
         if (REPORT_TYPE === 'bs') prefix = 'รายงานการบำรุงรักษา_Base_Station_';
@@ -14365,7 +15128,15 @@
       tbody.innerHTML = html;
     }
 
-    async function deleteDriveReport(fileId, fileName, station, round, province, reportType) {
+    function formatStationNameForFilename(stationName) {
+      let name = (stationName || 'สถานี').trim();
+      name = name.replace(/^แม่ข่าย\s+Base\s+Station\s+/i, 'สถานีแม่ข่าย ');
+      return name.replace(/[\\/:*?"<>|\s]+/g, '_');
+    }
+
+    let _pendingDeleteReport = null;
+
+    function deleteDriveReport(fileId, fileName, station, round, province, reportType) {
       const gasUrl = getGasWebAppUrl();
       if (!gasUrl) {
         onClickUnifiedSettingsBtn();
@@ -14373,13 +15144,93 @@
         return;
       }
 
-      const stName = station || 'สถานี';
-      const rName = round || 'รายงาน';
-      const promptMsg = `คุณต้องการลบไฟล์รายงานนี้ออกจาก Google Drive หรือไม่?\n\n• สถานี: ${stName}\n• ${rName} (${province || '-'})\n• ประเภท: ${reportType || '-'}\n• ไฟล์: ${fileName || '-'}\n\n⚠️ เมื่อลบแล้ว:\n1. ไฟล์ PDF จะถูกย้ายไปถังขยะใน Google Drive\n2. ลบประวัติออกจากทะเบียนสรุป`;
+      _pendingDeleteReport = { fileId, fileName, station, round, province, reportType };
 
-      if (!confirm(promptMsg)) {
-        return;
+      const modal = document.getElementById('pm-delete-auth-modal');
+      const summaryEl = document.getElementById('pm-delete-auth-summary');
+      const pwdInput = document.getElementById('pm-delete-password-input');
+      const errEl = document.getElementById('pm-delete-auth-error');
+      const eyeBtn = document.getElementById('pm-delete-eye-btn');
+
+      if (summaryEl) {
+        const escHtml = (s) => String(s || '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        summaryEl.innerHTML =
+          '<div><b>• สถานี:</b> ' + escHtml(station || 'สถานี') + '</div>' +
+          '<div><b>• รอบ/จังหวัด:</b> ' + escHtml(round || 'รายงาน') + ' (' + escHtml(province || '-') + ')</div>' +
+          '<div><b>• ประเภท:</b> ' + escHtml(reportType || '-') + '</div>' +
+          '<div style="word-break: break-all;"><b>• ไฟล์:</b> ' + escHtml(fileName || '-') + '</div>' +
+          '<div style="margin-top: 6px; color: #b91c1c; font-weight: 700;">⚠️ เมื่อลบแล้ว ไฟล์ PDF จะถูกย้ายไปถังขยะใน Google Drive และลบประวัติออกจากทะเบียนสรุป</div>';
       }
+      if (errEl) errEl.style.display = 'none';
+      if (eyeBtn) eyeBtn.textContent = '👁️';
+      if (pwdInput) {
+        pwdInput.value = '';
+        pwdInput.type = 'password';
+      }
+      if (modal) {
+        modal.classList.add('active');
+        setTimeout(() => { if (pwdInput) pwdInput.focus(); }, 80);
+      }
+    }
+
+    function closeDeleteAuthModal() {
+      const modal = document.getElementById('pm-delete-auth-modal');
+      if (modal) modal.classList.remove('active');
+      _pendingDeleteReport = null;
+    }
+
+    function toggleDeletePasswordVisibility() {
+      const pwdInput = document.getElementById('pm-delete-password-input');
+      const eyeBtn = document.getElementById('pm-delete-eye-btn');
+      if (!pwdInput) return;
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        if (eyeBtn) eyeBtn.textContent = '🙈';
+      } else {
+        pwdInput.type = 'password';
+        if (eyeBtn) eyeBtn.textContent = '👁️';
+      }
+    }
+
+    function submitDeleteAuthPassword(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const pwdInput = document.getElementById('pm-delete-password-input');
+      const errEl = document.getElementById('pm-delete-auth-error');
+      const val = pwdInput ? pwdInput.value.trim() : '';
+
+      if (val === PM_TPL_PASSWORD) {
+        const target = _pendingDeleteReport;
+        if (errEl) errEl.style.display = 'none';
+        if (pwdInput) pwdInput.value = '';
+        closeDeleteAuthModal();
+        if (target) {
+          executeDeleteDriveReport(
+            target.fileId,
+            target.fileName,
+            target.station,
+            target.round,
+            target.province,
+            target.reportType
+          );
+        }
+      } else {
+        if (errEl) {
+          errEl.textContent = '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+          errEl.style.display = 'block';
+        }
+        if (pwdInput) {
+          pwdInput.select();
+          pwdInput.focus();
+        }
+      }
+    }
+
+    async function executeDeleteDriveReport(fileId, fileName, station, round, province, reportType) {
+      const gasUrl = getGasWebAppUrl();
+      if (!gasUrl) return;
 
       showToast('⏳ กำลังลบไฟล์รายงานออกจาก Google Drive...');
 
@@ -14462,11 +15313,12 @@
         return;
       }
 
-      const opVal = (document.getElementById('sf-operator-select') && document.getElementById('sf-operator-select').value) ||
-                    (document.getElementById('operator-select-1') && document.getElementById('operator-select-1').value) || '';
+      const opVal = getOperatorCurrentName();
       if (!opVal) {
         alert('⚠️ กรุณาระบุชื่อเจ้าหน้าที่ผู้เข้าดำเนินการก่อนบันทึกรายงาน');
-        const opEl = document.getElementById('sf-operator-select') || document.getElementById('operator-select-1');
+        const sfOpSel = document.getElementById('sf-operator-select');
+        const sfOpInp = document.getElementById('sf-operator-input');
+        const opEl = (sfOpSel && sfOpSel.value === '__CUSTOM__' && sfOpInp) ? sfOpInp : (sfOpSel || document.getElementById('operator-select-1'));
         if (opEl) {
           opEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           opEl.focus();
@@ -14496,7 +15348,7 @@
         provVal = extractProvinceFromStation(currentSelectedStation);
       }
       if (!provVal) provVal = 'ทั่วไป';
-      const cleanStName = (currentSelectedStation || 'สถานี').replace(/[\\/:*?"<>|\s]+/g, '_');
+      const cleanStName = formatStationNameForFilename(currentSelectedStation);
       const reportTitle = (REPORT_META[REPORT_TYPE] && REPORT_META[REPORT_TYPE].title) ? REPORT_META[REPORT_TYPE].title : 'รายงานการบำรุงรักษา';
 
       // 1. ตรวจสอบข้อมูลรายงานซ้ำก่อนดำเนินการ (Duplicate Check)
@@ -14620,11 +15472,7 @@
         if (stepEl) stepEl.innerText = 'กำลังแปลงไฟล์และเตรียมส่งขึ้น Google Drive...';
         const pdfBase64 = await blobToBase64(pdfBlob);
 
-        let inspector = '';
-        const opSelect = document.getElementById('sf-operator-select');
-        if (opSelect && opSelect.value) {
-          inspector = opSelect.value;
-        }
+        let inspector = getOperatorCurrentName();
 
         let inspectionDate = '';
         const dateInput = document.getElementById('sf-date-input');
@@ -15169,7 +16017,78 @@
       } catch (e) {}
     }
 
+    function pmInitOfficerBaselines() {
+      if (!window._pmBaselineStationOfficers && typeof RADIO_SUBSTATION_DATA !== 'undefined' && Array.isArray(RADIO_SUBSTATION_DATA)) {
+        window._pmBaselineStationOfficers = {};
+        RADIO_SUBSTATION_DATA.forEach(st => {
+          window._pmBaselineStationOfficers[String(st.id)] = {
+            localOfficer: st.localOfficer || '',
+            localOfficerPos: st.localOfficerPos || ''
+          };
+        });
+      }
+      if (!window._pmBaselineCenterOfficers && typeof CENTER_OFFICERS !== 'undefined' && Array.isArray(CENTER_OFFICERS)) {
+        window._pmBaselineCenterOfficers = pmCloneJson(CENTER_OFFICERS);
+      }
+      if (!window._pmBaselineTeamMembers && typeof TEAM_MEMBERS !== 'undefined' && Array.isArray(TEAM_MEMBERS)) {
+        window._pmBaselineTeamMembers = pmCloneJson(TEAM_MEMBERS);
+      }
+    }
+
+    function pmApplyOfficerConfig(globalCfg) {
+      pmInitOfficerBaselines();
+      const offCfg = (globalCfg && globalCfg.types && globalCfg.types._officers && typeof globalCfg.types._officers === 'object')
+        ? globalCfg.types._officers
+        : null;
+
+      // 1. Apply station-specific local officer & position overrides (RADIO_SUBSTATION_DATA)
+      if (typeof RADIO_SUBSTATION_DATA !== 'undefined' && Array.isArray(RADIO_SUBSTATION_DATA) && window._pmBaselineStationOfficers) {
+        const overrides = (offCfg && offCfg.stationOverrides && typeof offCfg.stationOverrides === 'object') ? offCfg.stationOverrides : {};
+        RADIO_SUBSTATION_DATA.forEach(st => {
+          const key = String(st.id);
+          const base = window._pmBaselineStationOfficers[key] || { localOfficer: '', localOfficerPos: '' };
+          const ov = overrides[key];
+          if (ov && typeof ov === 'object') {
+            st.localOfficer = (ov.localOfficer !== undefined && ov.localOfficer !== null) ? String(ov.localOfficer).trim() : base.localOfficer;
+            st.localOfficerPos = (ov.localOfficerPos !== undefined && ov.localOfficerPos !== null) ? String(ov.localOfficerPos).trim() : base.localOfficerPos;
+          } else {
+            st.localOfficer = base.localOfficer;
+            st.localOfficerPos = base.localOfficerPos;
+          }
+        });
+      }
+
+      // 2. Apply center officer overrides (CENTER_OFFICERS)
+      if (typeof CENTER_OFFICERS !== 'undefined' && Array.isArray(CENTER_OFFICERS) && Array.isArray(window._pmBaselineCenterOfficers)) {
+        const nextCenters = (offCfg && Array.isArray(offCfg.centerOfficers))
+          ? pmCloneJson(offCfg.centerOfficers)
+          : pmCloneJson(window._pmBaselineCenterOfficers);
+        CENTER_OFFICERS.splice(0, CENTER_OFFICERS.length, ...nextCenters);
+      }
+
+      // 3. Apply FORTH operator overrides (TEAM_MEMBERS)
+      if (typeof TEAM_MEMBERS !== 'undefined' && Array.isArray(TEAM_MEMBERS) && Array.isArray(window._pmBaselineTeamMembers)) {
+        const nextTeam = (offCfg && Array.isArray(offCfg.teamMembers))
+          ? pmCloneJson(offCfg.teamMembers)
+          : pmCloneJson(window._pmBaselineTeamMembers);
+        TEAM_MEMBERS.splice(0, TEAM_MEMBERS.length, ...nextTeam);
+      }
+
+      // 4. Refresh live dropdowns if page is already mounted
+      if (typeof refreshLocalOfficerDropdownsForZone === 'function' && typeof getActiveStationZone === 'function') {
+        refreshLocalOfficerDropdownsForZone(getActiveStationZone(), false);
+      }
+      if (typeof initOperators === 'function') {
+        const curOp = typeof getOperatorCurrentName === 'function' ? getOperatorCurrentName() : '';
+        initOperators();
+        if (curOp && typeof applyOperatorState === 'function') {
+          applyOperatorState(curOp, null);
+        }
+      }
+    }
+
     function pmInitTemplateSystem() {
+      pmInitOfficerBaselines();
       if (pmIsIndexHub()) {
         PM_TPL_ALL_TYPES.forEach(t => {
           const tpl = document.getElementById('tpl-' + t);
@@ -15193,6 +16112,7 @@
       const cached = pmLoadLocalGlobalConfig();
       if (cached) {
         window._pmGlobalTemplateConfig = cached;
+        pmApplyOfficerConfig(cached);
         if (pmIsIndexHub()) {
           pmApplyGlobalConfigToAllTemplates(cached);
         }
@@ -15238,6 +16158,7 @@
       window._pmGlobalTemplateConfig = incomingCfg;
       pmSaveLocalGlobalConfig(incomingCfg);
       pmCleanCachedCaptionsInStorage(incomingCfg);
+      pmApplyOfficerConfig(incomingCfg);
 
       if (!window._pmTplEditMode) {
         if (pmIsIndexHub()) {
@@ -15886,12 +16807,17 @@
 
       if (pmIsIndexHub()) {
         window._pmDraftTypes = {};
+        const preservedOfficers = (window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.types && window._pmGlobalTemplateConfig.types._officers)
+          ? pmCloneJson(window._pmGlobalTemplateConfig.types._officers)
+          : null;
+        const resetTypes = {};
+        if (preservedOfficers) resetTypes._officers = preservedOfficers;
         const resetCfg = {
           version: 1,
           updatedAt: Date.now(),
           updatedIso: new Date().toISOString(),
           replaceAllTypes: true,
-          types: {}
+          types: resetTypes
         };
         await pmCommitAndSyncConfig(resetCfg, true);
       } else {
@@ -15960,7 +16886,7 @@
       }
     }
 
-    async function pmCommitAndSyncConfig(newGlobalCfg, isReset) {
+    async function pmCommitAndSyncConfig(newGlobalCfg, isReset, customToastText) {
       const statusEl = document.getElementById('pm-ed-sync-status');
 
       // 1. Update LocalStorage & In-Memory State Immediately
@@ -15969,6 +16895,7 @@
       window._pmTplDirty = false;
       pmSaveLocalGlobalConfig(newGlobalCfg);
       pmCleanCachedCaptionsInStorage(newGlobalCfg);
+      pmApplyOfficerConfig(newGlobalCfg);
 
       // 2. Immediately Update All HTML Templates, Active A4 DOM & Smart Form
       if (pmIsIndexHub()) {
@@ -16004,13 +16931,561 @@
       }
 
       if (typeof showToast === 'function') {
-        if (isReset) {
+        if (customToastText) {
+          showToast(cloudSynced ? (customToastText + ' (ซิงค์ออนไลน์สำเร็จ) ✓') : (customToastText + ' ✓'));
+        } else if (isReset) {
           showToast(cloudSynced ? '🔄 คืนค่าเริ่มต้นและอัปเดตออนไลน์เรียบร้อยแล้ว ✓' : '🔄 คืนค่าเริ่มต้นเรียบร้อยแล้ว ✓');
         } else {
           showToast(cloudSynced
             ? '💾 บันทึกข้อมูลตารางและข้อความใต้รูปเรียบร้อยแล้ว (ซิงค์ออนไลน์สำเร็จ) ✓'
             : '💾 บันทึกข้อมูลเรียบร้อยแล้ว ✓');
         }
+      }
+      return cloudSynced;
+    }
+
+    // ================= LOCAL OFFICER & POSITION EDITOR MODAL =================
+    window._pmOfficerActiveTab = 'stations';
+    window._pmOfficerDraft = null;
+
+    function openOfficerEditorFromSettings() {
+      closeUnifiedSettingsModal();
+      pmInitOfficerBaselines();
+
+      // Build editable draft from current live state
+      const stationMap = {};
+      if (typeof RADIO_SUBSTATION_DATA !== 'undefined' && Array.isArray(RADIO_SUBSTATION_DATA)) {
+        RADIO_SUBSTATION_DATA.forEach(st => {
+          stationMap[String(st.id)] = {
+            localOfficer: st.localOfficer || '',
+            localOfficerPos: st.localOfficerPos || ''
+          };
+        });
+      }
+      window._pmOfficerDraft = {
+        stations: stationMap,
+        centers: (typeof CENTER_OFFICERS !== 'undefined' && Array.isArray(CENTER_OFFICERS)) ? pmCloneJson(CENTER_OFFICERS) : [],
+        forth: (typeof TEAM_MEMBERS !== 'undefined' && Array.isArray(TEAM_MEMBERS)) ? pmCloneJson(TEAM_MEMBERS) : []
+      };
+      window._pmOfficerActiveTab = 'stations';
+
+      const searchEl = document.getElementById('pm-off-search-input');
+      if (searchEl) searchEl.value = '';
+      const statusEl = document.getElementById('pm-off-sync-status');
+      if (statusEl) statusEl.textContent = '';
+
+      switchOfficerEditorTab('stations');
+
+      const modal = document.getElementById('pm-officer-editor-modal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeOfficerEditorModal() {
+      const modal = document.getElementById('pm-officer-editor-modal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function backToUnifiedSettingsFromOfficers() {
+      closeOfficerEditorModal();
+      openUnifiedSettingsModal();
+    }
+
+    function switchOfficerEditorTab(tab) {
+      window._pmOfficerActiveTab = (tab === 'centers' || tab === 'forth') ? tab : 'stations';
+      const tabSt = document.getElementById('pm-off-tab-stations');
+      const tabCt = document.getElementById('pm-off-tab-centers');
+      const tabFt = document.getElementById('pm-off-tab-forth');
+      const filterSel = document.getElementById('pm-off-filter-select');
+      const addBtn = document.getElementById('pm-off-add-btn');
+      const searchEl = document.getElementById('pm-off-search-input');
+      if (tabSt) tabSt.classList.toggle('active', window._pmOfficerActiveTab === 'stations');
+      if (tabCt) tabCt.classList.toggle('active', window._pmOfficerActiveTab === 'centers');
+      if (tabFt) tabFt.classList.toggle('active', window._pmOfficerActiveTab === 'forth');
+      if (filterSel) filterSel.style.display = (window._pmOfficerActiveTab === 'forth') ? 'none' : '';
+      if (addBtn) {
+        if (window._pmOfficerActiveTab === 'centers') {
+          addBtn.style.display = 'inline-flex';
+          addBtn.textContent = '+ เพิ่มเจ้าหน้าที่ศูนย์ฯ';
+        } else if (window._pmOfficerActiveTab === 'forth') {
+          addBtn.style.display = 'inline-flex';
+          addBtn.textContent = '+ เพิ่มเจ้าหน้าที่ FORTH';
+        } else {
+          addBtn.style.display = 'none';
+        }
+      }
+      if (searchEl) {
+        searchEl.value = '';
+        if (window._pmOfficerActiveTab === 'stations') {
+          searchEl.placeholder = '🔍 ค้นหาชื่อสถานี, ตำบล/อำเภอ/จังหวัด หรือชื่อเจ้าหน้าที่...';
+        } else if (window._pmOfficerActiveTab === 'centers') {
+          searchEl.placeholder = '🔍 ค้นหาชื่อเจ้าหน้าที่, ตำแหน่ง หรือศูนย์สื่อสาร...';
+        } else {
+          searchEl.placeholder = '🔍 ค้นหาชื่อเจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH)...';
+        }
+      }
+      populateOfficerFilterSelect();
+      renderOfficerEditorBody();
+    }
+
+    function populateOfficerFilterSelect() {
+      const sel = document.getElementById('pm-off-filter-select');
+      if (!sel) return;
+      sel.innerHTML = '';
+
+      if (window._pmOfficerActiveTab === 'stations') {
+        const allOpt = document.createElement('option');
+        allOpt.value = '';
+        allOpt.textContent = 'ทุกจังหวัด (' + (RADIO_SUBSTATION_DATA ? RADIO_SUBSTATION_DATA.length : 0) + ' สถานี)';
+        sel.appendChild(allOpt);
+
+        const editedOpt = document.createElement('option');
+        editedOpt.value = '__EDITED__';
+        editedOpt.textContent = '✏️ เฉพาะรายการที่แก้ไขแล้ว';
+        sel.appendChild(editedOpt);
+
+        const provSet = new Set();
+        (RADIO_SUBSTATION_DATA || []).forEach(st => {
+          const p = typeof extractProvinceFromStation === 'function' ? extractProvinceFromStation(st) : '';
+          if (p) provSet.add(p);
+        });
+        Array.from(provSet).sort((a, b) => a.localeCompare(b, 'th')).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p;
+          opt.textContent = 'จังหวัด' + p;
+          sel.appendChild(opt);
+        });
+      } else {
+        const allOpt = document.createElement('option');
+        allOpt.value = '';
+        allOpt.textContent = 'ทุกศูนย์สื่อสาร (' + ((window._pmOfficerDraft && window._pmOfficerDraft.centers) ? window._pmOfficerDraft.centers.length : 0) + ' คน)';
+        sel.appendChild(allOpt);
+
+        const zoneSet = new Set();
+        ((window._pmOfficerDraft && window._pmOfficerDraft.centers) || []).forEach(c => {
+          if (c && c.zone) zoneSet.add(c.zone);
+        });
+        Array.from(zoneSet).forEach(z => {
+          const opt = document.createElement('option');
+          opt.value = z;
+          opt.textContent = z;
+          sel.appendChild(opt);
+        });
+      }
+    }
+
+    function isStationOfficerModified(stId) {
+      if (!window._pmOfficerDraft || !window._pmBaselineStationOfficers) return false;
+      const key = String(stId);
+      const cur = window._pmOfficerDraft.stations[key];
+      const base = window._pmBaselineStationOfficers[key];
+      if (!cur || !base) return false;
+      return (cur.localOfficer || '').trim() !== (base.localOfficer || '').trim() ||
+             (cur.localOfficerPos || '').trim() !== (base.localOfficerPos || '').trim();
+    }
+
+    function renderOfficerEditorBody() {
+      const bodyEl = document.getElementById('pm-off-body');
+      const countEl = document.getElementById('pm-off-count-badge');
+      if (!bodyEl || !window._pmOfficerDraft) return;
+      bodyEl.innerHTML = '';
+
+      const q = ((document.getElementById('pm-off-search-input') && document.getElementById('pm-off-search-input').value) || '').trim().toLowerCase();
+      const fVal = (document.getElementById('pm-off-filter-select') && document.getElementById('pm-off-filter-select').value) || '';
+
+      if (window._pmOfficerActiveTab === 'stations') {
+        const list = (RADIO_SUBSTATION_DATA || []).filter(st => {
+          const key = String(st.id);
+          const cur = window._pmOfficerDraft.stations[key] || { localOfficer: '', localOfficerPos: '' };
+          if (fVal === '__EDITED__') {
+            if (!isStationOfficerModified(st.id)) return false;
+          } else if (fVal) {
+            const p = typeof extractProvinceFromStation === 'function' ? extractProvinceFromStation(st) : '';
+            if (p !== fVal) return false;
+          }
+          if (q) {
+            const hay = (st.id + ' ' + st.name + ' ' + (st.shortName || '') + ' ' + (st.location || '') + ' ' + (st.zoneFull || '') + ' ' + cur.localOfficer + ' ' + cur.localOfficerPos).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const totalEdited = (RADIO_SUBSTATION_DATA || []).filter(st => isStationOfficerModified(st.id)).length;
+        if (countEl) {
+          countEl.textContent = 'แสดง ' + list.length + ' / ' + (RADIO_SUBSTATION_DATA || []).length + ' สถานี' + (totalEdited > 0 ? (' (แก้ไข ' + totalEdited + ')') : '');
+        }
+
+        if (list.length === 0) {
+          bodyEl.innerHTML = '<div style="text-align: center; padding: 36px 16px; color: #64748b; font-size: 18px;">ไม่พบสถานีที่ตรงกับคำค้นหา</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        list.forEach(st => {
+          const key = String(st.id);
+          const cur = window._pmOfficerDraft.stations[key] || { localOfficer: '', localOfficerPos: '' };
+          const edited = isStationOfficerModified(st.id);
+
+          const card = document.createElement('div');
+          card.className = 'pm-off-row-card' + (edited ? ' is-edited' : '');
+
+          const head = document.createElement('div');
+          head.className = 'pm-off-row-head';
+
+          const infoDiv = document.createElement('div');
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'pm-off-row-title';
+          titleDiv.textContent = st.id + '. ' + st.name;
+          const subDiv = document.createElement('div');
+          subDiv.className = 'pm-off-row-sub';
+          subDiv.textContent = (st.location || st.shortName || '') + (st.zoneShort ? (' • ' + st.zoneShort) : '');
+          infoDiv.appendChild(titleDiv);
+          infoDiv.appendChild(subDiv);
+          head.appendChild(infoDiv);
+
+          const badge = document.createElement('span');
+          badge.className = 'pm-off-badge-edited';
+          badge.textContent = '✓ แก้ไขแล้ว';
+          badge.style.display = edited ? 'inline-block' : 'none';
+          head.appendChild(badge);
+          card.appendChild(head);
+
+          const grid = document.createElement('div');
+          grid.className = 'pm-off-inputs-grid';
+
+          const colName = document.createElement('div');
+          const lblName = document.createElement('label');
+          lblName.className = 'pm-off-field-label';
+          lblName.textContent = '👤 เจ้าหน้าที่รับผิดชอบในพื้นที่';
+          const inpName = document.createElement('input');
+          inpName.type = 'text';
+          inpName.className = 'pm-ed-input';
+          inpName.style.width = '100%';
+          inpName.value = cur.localOfficer || '';
+          inpName.placeholder = 'ชื่อ-นามสกุล เจ้าหน้าที่...';
+          inpName.addEventListener('input', () => {
+            window._pmOfficerDraft.stations[key].localOfficer = inpName.value;
+            const mod = isStationOfficerModified(st.id);
+            card.classList.toggle('is-edited', mod);
+            badge.style.display = mod ? 'inline-block' : 'none';
+          });
+          colName.appendChild(lblName);
+          colName.appendChild(inpName);
+
+          const colPos = document.createElement('div');
+          const lblPos = document.createElement('label');
+          lblPos.className = 'pm-off-field-label';
+          lblPos.textContent = '📋 ตำแหน่ง';
+          const inpPos = document.createElement('input');
+          inpPos.type = 'text';
+          inpPos.className = 'pm-ed-input';
+          inpPos.style.width = '100%';
+          inpPos.setAttribute('list', 'pm-off-pos-suggestions');
+          inpPos.value = cur.localOfficerPos || '';
+          inpPos.placeholder = 'เช่น ผู้ใหญ่บ้าน, กำนัน...';
+          inpPos.addEventListener('input', () => {
+            window._pmOfficerDraft.stations[key].localOfficerPos = inpPos.value;
+            const mod = isStationOfficerModified(st.id);
+            card.classList.toggle('is-edited', mod);
+            badge.style.display = mod ? 'inline-block' : 'none';
+          });
+          colPos.appendChild(lblPos);
+          colPos.appendChild(inpPos);
+
+          grid.appendChild(colName);
+          grid.appendChild(colPos);
+          card.appendChild(grid);
+          frag.appendChild(card);
+        });
+        bodyEl.appendChild(frag);
+      } else if (window._pmOfficerActiveTab === 'centers') {
+        const centers = window._pmOfficerDraft.centers || [];
+        const filtered = centers.map((c, idx) => ({ c, idx })).filter(({ c }) => {
+          if (fVal && c.zone !== fVal) return false;
+          if (q) {
+            const hay = ((c.name || '') + ' ' + (c.position || '') + ' ' + (c.zone || '')).toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (countEl) {
+          countEl.textContent = 'แสดง ' + filtered.length + ' / ' + centers.length + ' รายชื่อ';
+        }
+
+        if (filtered.length === 0) {
+          bodyEl.innerHTML = '<div style="text-align: center; padding: 36px 16px; color: #64748b; font-size: 18px;">ไม่พบรายชื่อเจ้าหน้าที่ศูนย์สื่อสารฯ</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(({ c, idx }) => {
+          const card = document.createElement('div');
+          card.className = 'pm-off-row-card';
+
+          const grid = document.createElement('div');
+          grid.className = 'pm-off-inputs-grid center-grid';
+
+          const colName = document.createElement('div');
+          const lblName = document.createElement('label');
+          lblName.className = 'pm-off-field-label';
+          lblName.textContent = '👤 ชื่อ-นามสกุล';
+          const inpName = document.createElement('input');
+          inpName.type = 'text';
+          inpName.className = 'pm-ed-input';
+          inpName.style.width = '100%';
+          inpName.value = c.name || '';
+          inpName.placeholder = 'ชื่อ-นามสกุล...';
+          inpName.addEventListener('input', () => { c.name = inpName.value; });
+          colName.appendChild(lblName);
+          colName.appendChild(inpName);
+
+          const colPos = document.createElement('div');
+          const lblPos = document.createElement('label');
+          lblPos.className = 'pm-off-field-label';
+          lblPos.textContent = '📋 ตำแหน่ง';
+          const inpPos = document.createElement('input');
+          inpPos.type = 'text';
+          inpPos.className = 'pm-ed-input';
+          inpPos.style.width = '100%';
+          inpPos.setAttribute('list', 'pm-off-pos-suggestions');
+          inpPos.value = c.position || '';
+          inpPos.placeholder = 'ตำแหน่ง...';
+          inpPos.addEventListener('input', () => { c.position = inpPos.value; });
+          colPos.appendChild(lblPos);
+          colPos.appendChild(inpPos);
+
+          const colZone = document.createElement('div');
+          const lblZone = document.createElement('label');
+          lblZone.className = 'pm-off-field-label';
+          lblZone.textContent = '🏢 เขตพื้นที่รับผิดชอบ';
+          const inpZone = document.createElement('input');
+          inpZone.type = 'text';
+          inpZone.className = 'pm-ed-input';
+          inpZone.style.width = '100%';
+          inpZone.value = c.zone || '';
+          inpZone.placeholder = 'เช่น ศูนย์สื่อสารกรมการปกครองเขต ...';
+          inpZone.addEventListener('input', () => { c.zone = inpZone.value; });
+          colZone.appendChild(lblZone);
+          colZone.appendChild(inpZone);
+
+          const colDel = document.createElement('div');
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'pm-tpl-act-btn';
+          delBtn.style.cssText = 'background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; height: 36px; padding: 0 10px;';
+          delBtn.title = 'ลบรายชื่อนี้';
+          delBtn.textContent = '🗑️';
+          delBtn.onclick = () => {
+            if (!confirm('ต้องการลบรายชื่อ "' + (c.name || 'รายการนี้') + '" ใช่หรือไม่?')) return;
+            window._pmOfficerDraft.centers.splice(idx, 1);
+            populateOfficerFilterSelect();
+            renderOfficerEditorBody();
+          };
+          colDel.appendChild(delBtn);
+
+          grid.appendChild(colName);
+          grid.appendChild(colPos);
+          grid.appendChild(colZone);
+          grid.appendChild(colDel);
+          card.appendChild(grid);
+          frag.appendChild(card);
+        });
+        bodyEl.appendChild(frag);
+      } else {
+        const forthList = window._pmOfficerDraft.forth || [];
+        const filtered = forthList.map((name, idx) => ({ name, idx })).filter(({ name }) => {
+          if (q && !(name || '').toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (countEl) {
+          countEl.textContent = 'แสดง ' + filtered.length + ' / ' + forthList.length + ' รายชื่อ';
+        }
+
+        if (filtered.length === 0) {
+          bodyEl.innerHTML = '<div style="text-align: center; padding: 36px 16px; color: #64748b; font-size: 18px;">ไม่พบรายชื่อเจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH)</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(({ name, idx }) => {
+          const card = document.createElement('div');
+          card.className = 'pm-off-row-card';
+
+          const flow = document.createElement('div');
+          flow.style.cssText = 'display: flex; align-items: flex-end; gap: 10px;';
+
+          const numBadge = document.createElement('span');
+          numBadge.style.cssText = 'font-size: 16px; font-weight: 700; color: #64748b; min-width: 28px; height: 36px; display: inline-flex; align-items: center; justify-content: center;';
+          numBadge.textContent = (idx + 1) + '.';
+
+          const colName = document.createElement('div');
+          colName.style.flex = '1';
+          const lblName = document.createElement('label');
+          lblName.className = 'pm-off-field-label';
+          lblName.textContent = '👷 ชื่อ-นามสกุล เจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH)';
+          const inpName = document.createElement('input');
+          inpName.type = 'text';
+          inpName.className = 'pm-ed-input';
+          inpName.style.width = '100%';
+          inpName.value = name || '';
+          inpName.placeholder = 'ชื่อ-นามสกุล เจ้าหน้าที่ FORTH...';
+          inpName.addEventListener('input', () => {
+            window._pmOfficerDraft.forth[idx] = inpName.value;
+          });
+          colName.appendChild(lblName);
+          colName.appendChild(inpName);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'pm-tpl-act-btn';
+          delBtn.style.cssText = 'background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; height: 36px; padding: 0 10px;';
+          delBtn.title = 'ลบรายชื่อนี้';
+          delBtn.textContent = '🗑️';
+          delBtn.onclick = () => {
+            if (!confirm('ต้องการลบรายชื่อ "' + (window._pmOfficerDraft.forth[idx] || 'รายการนี้') + '" ใช่หรือไม่?')) return;
+            window._pmOfficerDraft.forth.splice(idx, 1);
+            renderOfficerEditorBody();
+          };
+
+          flow.appendChild(numBadge);
+          flow.appendChild(colName);
+          flow.appendChild(delBtn);
+          card.appendChild(flow);
+          frag.appendChild(card);
+        });
+        bodyEl.appendChild(frag);
+      }
+    }
+
+    function addOfficerInModal() {
+      if (!window._pmOfficerDraft) return;
+      const searchEl = document.getElementById('pm-off-search-input');
+      if (searchEl) searchEl.value = '';
+      if (window._pmOfficerActiveTab === 'centers') {
+        const curZone = (document.getElementById('pm-off-filter-select') && document.getElementById('pm-off-filter-select').value) || getActiveStationZone() || '';
+        window._pmOfficerDraft.centers.unshift({ name: '', position: '', zone: curZone });
+      } else if (window._pmOfficerActiveTab === 'forth') {
+        window._pmOfficerDraft.forth.unshift('');
+      }
+      renderOfficerEditorBody();
+      const firstInput = document.querySelector('#pm-off-body input');
+      if (firstInput) firstInput.focus();
+    }
+
+    function resetOfficersInModal() {
+      if (!window._pmOfficerDraft) return;
+      const tab = window._pmOfficerActiveTab;
+      const msg = (tab === 'stations')
+        ? 'ต้องการคืนค่าชื่อเจ้าหน้าที่ประจำสถานีลูกข่าย (181 สถานี) กลับเป็นค่าเริ่มต้นจากไฟล์ Excel ใช่หรือไม่?\n(หลังคืนค่า กรุณากด "บันทึกข้อมูลเป็นปัจจุบัน" เพื่อยืนยัน)'
+        : (tab === 'centers')
+          ? 'ต้องการคืนค่ารายชื่อเจ้าหน้าที่ศูนย์สื่อสารฯ กลับเป็นค่าเริ่มต้นใช่หรือไม่?\n(หลังคืนค่า กรุณากด "บันทึกข้อมูลเป็นปัจจุบัน" เพื่อยืนยัน)'
+          : 'ต้องการคืนค่ารายชื่อเจ้าหน้าที่ผู้เข้าดำเนินการ (FORTH) กลับเป็นค่าเริ่มต้นใช่หรือไม่?\n(หลังคืนค่า กรุณากด "บันทึกข้อมูลเป็นปัจจุบัน" เพื่อยืนยัน)';
+      if (!confirm(msg)) return;
+
+      pmInitOfficerBaselines();
+      if (tab === 'stations' && window._pmBaselineStationOfficers) {
+        window._pmOfficerDraft.stations = pmCloneJson(window._pmBaselineStationOfficers);
+      } else if (tab === 'centers' && Array.isArray(window._pmBaselineCenterOfficers)) {
+        window._pmOfficerDraft.centers = pmCloneJson(window._pmBaselineCenterOfficers);
+      } else if (tab === 'forth' && Array.isArray(window._pmBaselineTeamMembers)) {
+        window._pmOfficerDraft.forth = pmCloneJson(window._pmBaselineTeamMembers);
+      }
+      populateOfficerFilterSelect();
+      renderOfficerEditorBody();
+      if (typeof showToast === 'function') {
+        showToast('คืนค่าเริ่มต้นในแบบร่างแล้ว (กดบันทึกข้อมูลเป็นปัจจุบันเพื่อยืนยัน)');
+      }
+    }
+
+    async function saveOfficerEditorModal() {
+      if (!window._pmOfficerDraft) return;
+      pmInitOfficerBaselines();
+
+      const btnSave = document.getElementById('btn-save-officers-modal');
+      const statusEl = document.getElementById('pm-off-sync-status');
+      const prevBtnHtml = btnSave ? btnSave.innerHTML : '';
+      if (btnSave) { btnSave.disabled = true; btnSave.innerHTML = '⏳ กำลังบันทึกและซิงค์ออนไลน์...'; }
+      if (statusEl) { statusEl.textContent = '⏳ กำลังบันทึกข้อมูลเจ้าหน้าที่ให้เป็นปัจจุบัน...'; }
+
+      try {
+        // 1. Build compact stationOverrides (only entries differing from baseline)
+        const stationOverrides = {};
+        Object.keys(window._pmOfficerDraft.stations || {}).forEach(key => {
+          const cur = window._pmOfficerDraft.stations[key];
+          const base = (window._pmBaselineStationOfficers && window._pmBaselineStationOfficers[key]) || { localOfficer: '', localOfficerPos: '' };
+          const cName = (cur.localOfficer || '').trim();
+          const cPos = (cur.localOfficerPos || '').trim();
+          if (cName !== (base.localOfficer || '').trim() || cPos !== (base.localOfficerPos || '').trim()) {
+            stationOverrides[key] = { localOfficer: cName, localOfficerPos: cPos };
+          }
+        });
+
+        // 2. Clean centerOfficers (store only if changed from baseline to keep cloud payload small)
+        const cleanCenters = (window._pmOfficerDraft.centers || [])
+          .map(c => ({
+            name: (c.name || '').trim(),
+            position: (c.position || '').trim(),
+            zone: (c.zone || '').trim()
+          }))
+          .filter(c => c.name.length > 0);
+        const centersChanged = JSON.stringify(cleanCenters) !== JSON.stringify(window._pmBaselineCenterOfficers || []);
+
+        const officersPayload = { stationOverrides: stationOverrides };
+        if (centersChanged) {
+          officersPayload.centerOfficers = cleanCenters;
+        }
+
+        // 2.5 Clean FORTH teamMembers (store only if changed from baseline)
+        const cleanForth = (window._pmOfficerDraft.forth || [])
+          .map(n => String(n || '').trim())
+          .filter(n => n.length > 0);
+        const forthChanged = JSON.stringify(cleanForth) !== JSON.stringify(window._pmBaselineTeamMembers || []);
+        if (forthChanged) {
+          officersPayload.teamMembers = cleanForth;
+        }
+
+        // 3. Merge with latest global config (preserving existing table/caption edits)
+        let baseTypes = Object.assign({}, (window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.types) ? window._pmGlobalTemplateConfig.types : {});
+        try {
+          const remoteCfg = await Promise.race([
+            pmFetchCloudTemplateConfigRaw(),
+            new Promise(resolve => setTimeout(() => resolve(null), 3500))
+          ]);
+          if (remoteCfg && remoteCfg.types && Number(remoteCfg.updatedAt || 0) >= Number((window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.updatedAt) || 0)) {
+            baseTypes = Object.assign({}, remoteCfg.types, baseTypes);
+          }
+        } catch (e) {}
+
+        baseTypes._officers = officersPayload;
+
+        const newGlobalCfg = {
+          version: 1,
+          updatedAt: Date.now(),
+          updatedIso: new Date().toISOString(),
+          types: baseTypes
+        };
+
+        const cloudSynced = await pmCommitAndSyncConfig(newGlobalCfg, false, '💾 บันทึกข้อมูลเจ้าหน้าที่และตำแหน่งเป็นปัจจุบันเรียบร้อยแล้ว');
+
+        // 4. Immediately update active page's officer & position if the currently selected station has an officer
+        if (currentSelectedStation && Array.isArray(STATIONS_DATA)) {
+          const activeSt = STATIONS_DATA.find(s => s.name === currentSelectedStation);
+          if (activeSt && activeSt.localOfficer) {
+            refreshLocalOfficerDropdownsForZone(activeSt.zoneFull || '', false);
+            applyLocalOfficerState(activeSt.localOfficer, true, null);
+            autoSave();
+          }
+        }
+
+        if (statusEl) {
+          statusEl.textContent = cloudSynced
+            ? '✓ บันทึกและซิงค์ออนไลน์สำเร็จ! ข้อมูลเป็นปัจจุบันแล้ว'
+            : '✓ บันทึกในเครื่องสำเร็จ (รอการเชื่อมต่ออินเทอร์เน็ตเพื่อซิงค์ออนไลน์)';
+        }
+        renderOfficerEditorBody();
+      } finally {
+        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = prevBtnHtml || '💾 บันทึกข้อมูลเป็นปัจจุบัน'; }
       }
     }
 
