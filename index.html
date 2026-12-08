@@ -1043,7 +1043,7 @@
     }
 
     .sf-sn-sync-box {
-      display: flex;
+      display: none !important;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
@@ -1535,10 +1535,13 @@
       width: 270px !important;
       min-width: 175px !important;
       flex-shrink: 0 !important;
+      height: 23px !important;
+      line-height: 23px !important;
       text-align: center !important;
       font-family: inherit !important;
       font-size: inherit !important;
-      font-weight: normal !important;
+      font-weight: 700 !important;
+      color: #000000 !important;
       outline: none;
       padding: 0 4px !important;
     }
@@ -1627,50 +1630,69 @@
 
     .p1-logo {
       text-align: center;
-      margin-top: 20px;
-      margin-bottom: 25px;
+      margin-top: 72px;
+      margin-bottom: 0;
     }
 
     .p1-logo img {
-      width: 95px;
+      width: 88px;
       height: auto;
     }
 
     .p1-header-text {
+      margin-top: 82px;
       text-align: center;
-      line-height: 1.5;
-      font-size: 14px;
-      font-weight: bold;
+      line-height: 1.55;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #000000;
       white-space: nowrap;
     }
 
     .p1-title-box {
-      margin-top: 45px;
+      margin-top: 88px;
       text-align: center;
       line-height: 1.6;
-      font-size: 14px;
-      font-weight: bold;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #000000;
       white-space: nowrap;
     }
 
+    #p1-round {
+      width: 34px !important;
+      min-width: 28px !important;
+      text-align: left !important;
+      border: none !important;
+      border-bottom: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 1.15 !important;
+      color: #000000 !important;
+      font-weight: 700 !important;
+    }
+
     .p1-station-box {
-      margin: 50px auto 0 auto;
+      margin: 82px auto 0 auto;
       align-self: center;
       width: fit-content;
       max-width: 100%;
-      font-size: 14px;
-      line-height: 1.85;
+      font-size: 16px;
+      line-height: 1.45;
+      color: #000000;
     }
 
     .p1-station-row {
       display: flex;
       align-items: baseline;
       margin-top: 0 !important;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
+      line-height: 1.45;
     }
 
     .p1-station-label {
-      font-weight: bold;
+      font-weight: 700;
+      color: #000000;
       width: auto;
       min-width: 0;
       margin-right: 6px;
@@ -1683,32 +1705,52 @@
       display: flex;
       align-items: baseline;
       flex-wrap: wrap;
-      font-weight: bold !important;
+      font-weight: 700 !important;
       color: #000000 !important;
     }
 
+    .p1-station-box .date-input {
+      width: 155px !important;
+      min-width: 155px !important;
+      text-align: left !important;
+      border: none !important;
+      border-bottom: none !important;
+      padding: 0 !important;
+      line-height: 1.2 !important;
+      color: #000000 !important;
+      font-weight: 700 !important;
+    }
+
+    #p1-round::placeholder,
+    .p1-station-box .date-input::placeholder {
+      color: transparent !important;
+    }
+
     .p1-signatures {
-      margin-top: 150px;
+      margin-top: 86px;
+      margin-bottom: 0;
+      padding: 0 28px;
       display: flex;
       justify-content: space-between;
-      padding: 0 45px;
-      font-size: 14px;
-      line-height: 1.6;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #000000;
     }
 
     .sig-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 260px;
+      width: 285px;
       max-width: 48%;
       white-space: nowrap !important;
     }
 
     .sig-line {
       display: inline-block;
-      width: 150px;
-      border-bottom: 1px solid #000;
+      width: 215px;
+      border-bottom: 1px solid #000000;
       vertical-align: baseline;
       margin-left: 6px;
     }
@@ -1722,24 +1764,26 @@
 
     .sig-prefix {
       display: inline-block;
-      line-height: 1.6;
+      line-height: 1.45;
       white-space: nowrap;
       flex-shrink: 0;
+      color: #000000;
+      font-weight: 700;
     }
 
     .sig-body {
       display: flex;
       flex-direction: column;
       align-items: center;
-      width: 150px;
+      width: 215px;
       margin-left: 6px;
       overflow: visible;
       white-space: nowrap;
     }
 
     .sig-line-row {
-      width: 150px;
-      line-height: 1.6;
+      width: 215px;
+      line-height: 1.45;
       display: flex;
       align-items: baseline;
     }
@@ -1754,30 +1798,39 @@
 
     .sig-body .sig-line {
       margin-left: 0 !important;
-      width: 150px !important;
+      width: 215px !important;
       flex-shrink: 0;
     }
 
     .sig-name-row {
-      margin-top: 22px;
-      width: 150px;
+      margin-top: 6px;
+      width: 215px;
+      height: 24px;
+      line-height: 24px;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 6px;
       text-align: center;
       overflow: visible;
       white-space: nowrap;
+      color: #000000;
+      font-weight: 700;
     }
 
     .sig-sub-row {
-      margin-top: 4px;
-      width: 150px;
+      margin-top: 2px;
+      width: 215px;
+      height: 23px;
+      line-height: 23px;
       display: flex;
+      align-items: center;
       justify-content: center;
       text-align: center;
       overflow: visible;
       white-space: nowrap;
+      color: #000000;
+      font-weight: 700;
     }
 
     .page,
@@ -1848,13 +1901,14 @@
     }
 
     .round-underline {
-      border-bottom: 1px solid #000000 !important;
+      border: none !important;
+      border-bottom: none !important;
       font-family: 'TH Sarabun New', 'THSarabunNew', sans-serif !important;
       font-size: 14px !important;
       font-weight: bold !important;
-      width: 36px !important;
-      text-align: center !important;
-      padding: 0 !important;
+      width: 24px !important;
+      text-align: left !important;
+      padding: 0 0 0 4px !important;
       margin: 0 !important;
       height: 20px;
       line-height: 1;
@@ -2850,7 +2904,9 @@
     body.pdf-export-mode .p1-header-text *,
     body.pdf-export-mode .p1-title-box,
     body.pdf-export-mode .p1-title-box * {
-      font-size: 15px !important;
+      font-size: 16.5px !important;
+      font-weight: 700 !important;
+      color: #000000 !important;
       white-space: nowrap !important;
     }
 
@@ -2878,7 +2934,7 @@
     }
 
     body.pdf-export-mode .sig-col {
-      width: 260px !important;
+      width: 285px !important;
       max-width: 48% !important;
       white-space: nowrap !important;
     }
@@ -2891,7 +2947,7 @@
     }
 
     body.pdf-export-mode .sig-line {
-      width: 150px !important;
+      width: 215px !important;
     }
 
     body.pdf-export-mode .page select,
@@ -2930,6 +2986,14 @@
         margin: 0 !important;
       }
 
+      html, body {
+        width: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+
       .page {
         margin: 0 !important;
         padding: 8mm 15mm 8mm 15mm !important;
@@ -2937,14 +3001,41 @@
         page-break-after: always !important;
         break-after: page !important;
         width: 210mm !important;
+        min-width: 210mm !important;
+        max-width: 210mm !important;
         height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        box-sizing: border-box !important;
         overflow: hidden !important;
         background: #ffffff !important;
+        color: #000000 !important;
       }
 
       .page:last-of-type {
         page-break-after: avoid !important;
         break-after: avoid !important;
+      }
+
+      .page select.dropdown-field {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        border: none !important;
+        background: transparent !important;
+        color: #000000 !important;
+        padding: 0 !important;
+      }
+
+      .page .local-officer-pos-input,
+      .page .local-officer-custom-input {
+        border: none !important;
+        background: transparent !important;
+        color: #000000 !important;
+      }
+
+      .page .local-officer-pos-input::placeholder,
+      .page .local-officer-custom-input::placeholder {
+        color: transparent !important;
       }
     }
 
@@ -3165,32 +3256,72 @@
     .p1-header-text *,
     .p1-title-box,
     .p1-title-box *,
-    .p1-station-box,
-    .p1-station-box *,
-    .p1-signatures,
-    .p1-signatures *,
-    .sig-select,
-    .local-officer-select,
-    .station-select-p1,
     body.pdf-export-mode .p1-header-text,
     body.pdf-export-mode .p1-header-text *,
     body.pdf-export-mode .p1-title-box,
     body.pdf-export-mode .p1-title-box * {
       font-family: 'TH Sarabun New', 'THSarabunNew', sans-serif !important;
-      font-size: 14px !important;
+      font-size: 16.5px !important;
+      font-weight: 700 !important;
+      color: #000000 !important;
     }
-    .p1-station-box .p1-station-val,
-    .p1-station-box .p1-station-val *,
-    .p1-station-box select,
-    .p1-station-box input,
-    .p1-station-box .station-select-p1,
-    .p1-station-box .station-search-input,
-    .p1-station-box .date-input,
-    .p1-station-box .pdf-temp-span,
-    body.pdf-export-mode .p1-station-box .pdf-temp-span,
-    body.pdf-export-mode .p1-station-box .p1-station-val,
-    body.pdf-export-mode .p1-station-box .p1-station-val * {
+    .p1-station-box,
+    .p1-station-box *,
+    .station-select-p1,
+    body.pdf-export-mode .p1-station-box,
+    body.pdf-export-mode .p1-station-box * {
+      font-family: 'TH Sarabun New', 'THSarabunNew', sans-serif !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      color: #000000 !important;
+    }
+    .p1-signatures,
+    .p1-signatures *,
+    .sig-select,
+    .local-officer-select,
+    body.pdf-export-mode .p1-signatures,
+    body.pdf-export-mode .p1-signatures * {
+      font-family: 'TH Sarabun New', 'THSarabunNew', sans-serif !important;
+      font-size: 15.5px !important;
+      font-weight: 700 !important;
+      color: #000000 !important;
+    }
+    body.pdf-export-mode #page-1 .p1-title-box .pdf-temp-span {
+      font-size: 16.5px !important;
+      font-weight: 700 !important;
+      line-height: 1.15 !important;
+      height: auto !important;
+      color: #000000 !important;
+    }
+    body.pdf-export-mode #page-1 .p1-station-box .pdf-temp-span {
+      font-size: 16px !important;
+      font-weight: 700 !important;
+      line-height: 1.45 !important;
+      height: auto !important;
+      color: #000000 !important;
+    }
+    body.pdf-export-mode #page-1 .p1-signatures .pdf-temp-span {
+      font-size: 15.5px !important;
+      font-weight: 700 !important;
+      line-height: 23px !important;
+      height: 23px !important;
+      color: #000000 !important;
+    }
+    .page .header-report-title input.round-underline,
+    body.pdf-export-mode .page .header-report-title .pdf-temp-span {
+      border: none !important;
+      border-bottom: none !important;
+      font-size: 14px !important;
       font-weight: bold !important;
+      padding: 0 0 0 4px !important;
+      margin: 0 !important;
+      text-align: left !important;
+      color: #000000 !important;
+    }
+    body.pdf-export-mode .page .header-report-title .pdf-temp-span {
+      display: inline !important;
+      height: auto !important;
+      line-height: 1.2 !important;
     }
     .photo-table {
       height: auto !important;
@@ -6534,7 +6665,7 @@
         </thead>
         <tbody>
           <tr>
-            <td class="sec-title" style="padding: 3px 5px;">1 ตรวจสอบสภาพเสาสื่อสารหรือเสากระจายสัญญาณ</td>
+            <td class="sec-title" style="padding: 3px 5px;">1. ตรวจสอบสภาพเสาสื่อสารหรือเสากระจายสัญญาณ</td>
             <td class="cell-check" onclick="toggleCheck(this)"></td>
             <td class="cell-check" onclick="toggleCheck(this)"></td>
             <td><input type="text" class="note-input"></td>
@@ -6860,7 +6991,7 @@
         </thead>
         <tbody>
           <tr>
-            <td class="sec-title" style="padding: 3px 5px;">1 ตรวจสอบสภาพเสารับ-ส่งสัญญาณ</td>
+            <td class="sec-title" style="padding: 3px 5px;">1. ตรวจสอบสภาพเสารับ-ส่งสัญญาณ</td>
             <td class="cell-check" onclick="toggleCheck(this)"></td>
             <td class="cell-check" onclick="toggleCheck(this)"></td>
             <td><input type="text" class="note-input"></td>
@@ -10308,8 +10439,7 @@
     function updateSnSyncBarVisibility() {
       const box = document.getElementById('sf-sn-sync-box');
       if (!box) return;
-      const hasEquipSn = (REPORT_TYPE === 'ag' || REPORT_TYPE === 'bs' || REPORT_TYPE === 'ms' || REPORT_TYPE === 'cc');
-      box.style.display = hasEquipSn ? 'flex' : 'none';
+      box.style.display = 'none';
     }
 
     function updateSnSyncStatusUI(state, text) {
@@ -12879,10 +13009,11 @@
         span.className = 'pdf-temp-span black-text nowrap';
         span.style.fontFamily = "'TH Sarabun New', sans-serif";
         const isStation = sel.classList.contains('station-select-p1') || sel.id === 'station-select-p1';
-        span.style.fontWeight = isStation ? 'bold' : 'normal';
-        if (isStation) span.style.setProperty('font-weight', 'bold', 'important');
+        const isSigSel = sel.classList.contains('sig-select') || sel.classList.contains('local-officer-select');
+        span.style.fontWeight = (isStation || isSigSel) ? '700' : 'normal';
+        if (isStation || isSigSel) span.style.setProperty('font-weight', '700', 'important');
         span.style.color = '#000000';
-        span.style.fontSize = '14px';
+        span.style.fontSize = isStation ? '16px' : (isSigSel ? '15.5px' : '14px');
         span.style.whiteSpace = 'nowrap';
         if (sel.classList.contains('local-officer-select') && sel.value === '__CUSTOM__') {
           sel.style.setProperty('display', 'none', 'important');
@@ -12892,7 +13023,7 @@
         if (!sel.value) valText = '';
         if (sel.classList.contains('local-officer-select') && !valText) {
           span.style.display = 'inline-block';
-          span.style.minWidth = '135px';
+          span.style.minWidth = '165px';
           span.innerHTML = '&nbsp;';
         } else {
           span.innerText = valText;
@@ -12919,42 +13050,72 @@
           span.style.border = 'none';
           span.style.borderBottom = 'none';
           span.style.display = 'inline-block';
-          span.style.fontWeight = 'bold';
-          span.style.setProperty('font-weight', 'bold', 'important');
-          span.style.fontSize = '14px';
+          span.style.fontWeight = '700';
+          span.style.setProperty('font-weight', '700', 'important');
+          span.style.color = '#000000';
+          const cleanText = (inp.value || '').trim();
           if (isP1Round) {
             span.style.display = 'inline';
             span.style.textAlign = 'left';
             span.style.padding = '0';
             span.style.margin = '0';
+            span.style.lineHeight = '1.1';
+            span.style.fontSize = '16.5px';
           } else {
+            span.style.minWidth = '155px';
             span.style.textAlign = 'left';
-            span.style.paddingLeft = '0';
+            span.style.padding = '0';
+            span.style.lineHeight = '1.15';
+            span.style.fontSize = '16px';
+            if (inp.parentNode) {
+              Array.from(inp.parentNode.childNodes).forEach(n => {
+                if (n.nodeType === 3 && !n.textContent.trim()) n.textContent = '';
+              });
+            }
           }
-          span.innerText = (inp.value || '').trim();
+          if (cleanText) { span.innerText = cleanText; } else { span.innerHTML = '&nbsp;'; }
         } else if (inp.classList.contains('round-underline')) {
+          span.style.border = 'none';
+          span.style.borderBottom = 'none';
           span.style.fontWeight = 'bold';
-          span.style.borderBottom = '1px solid #000000';
-          span.style.display = 'inline-block';
-          span.style.minWidth = inp.style.width || '36px';
-          span.style.textAlign = 'center';
+          span.style.setProperty('font-weight', 'bold', 'important');
+          span.style.display = 'inline';
+          span.style.padding = '0 0 0 4px';
+          span.style.margin = '0';
+          span.style.textAlign = 'left';
           span.style.fontSize = '14px';
-          span.style.lineHeight = '1';
+          span.style.lineHeight = '1.2';
         } else if (inp.classList.contains('local-officer-custom-input')) {
           span.style.border = 'none';
           span.style.borderBottom = 'none';
           span.style.display = 'inline-block';
-          span.style.minWidth = '175px';
           span.style.textAlign = 'center';
+          span.style.fontSize = '15.5px';
+          span.style.fontWeight = '700';
+          span.style.setProperty('font-weight', '700', 'important');
+          span.style.color = '#000000';
           const cVal = (inp.value || '').trim();
-          if (cVal) { span.innerText = cVal; } else { span.innerHTML = '&nbsp;'; }
+          if (cVal) {
+            span.style.minWidth = '0';
+            span.style.width = 'auto';
+            span.innerText = cVal;
+          } else {
+            span.style.minWidth = '165px';
+            span.innerHTML = '&nbsp;';
+          }
         } else if (inp.classList.contains('local-officer-pos-input')) {
           span.style.border = 'none';
           span.style.borderBottom = 'none';
           span.style.display = 'inline-block';
           span.style.width = 'auto';
+          span.style.height = '23px';
+          span.style.lineHeight = '23px';
           span.style.whiteSpace = 'nowrap';
           span.style.textAlign = 'center';
+          span.style.fontSize = '15.5px';
+          span.style.fontWeight = '700';
+          span.style.setProperty('font-weight', '700', 'important');
+          span.style.color = '#000000';
           const posVal = (inp.value || '').trim();
           if (posVal) {
             span.innerText = posVal;
@@ -12986,9 +13147,9 @@
         const span = document.createElement('span');
         span.className = 'pdf-temp-span black-text nowrap';
         span.style.fontFamily = "'TH Sarabun New', sans-serif";
-        span.style.fontSize = '14px';
-        span.style.fontWeight = 'bold';
-        span.style.setProperty('font-weight', 'bold', 'important');
+        span.style.fontSize = '16px';
+        span.style.fontWeight = '700';
+        span.style.setProperty('font-weight', '700', 'important');
         span.style.whiteSpace = 'nowrap';
         span.innerText = valText;
         searchContainer.style.setProperty('display', 'none', 'important');
@@ -14805,6 +14966,23 @@
       return { tables, captions };
     }
 
+    function pmNormalizeSectionTitleDots(cfg) {
+      if (!cfg || typeof cfg !== 'object' || !cfg.types) return cfg;
+      Object.keys(cfg.types).forEach(t => {
+        const tCfg = cfg.types[t];
+        if (!tCfg || !Array.isArray(tCfg.tables)) return;
+        tCfg.tables.forEach(tb => {
+          if (!tb || !Array.isArray(tb.rows)) return;
+          tb.rows.forEach(row => {
+            if (row && row.isSec && Array.isArray(row.segs) && typeof row.segs[0] === 'string') {
+              row.segs[0] = row.segs[0].replace(/^(\s*\d+)\s+/, '$1. ');
+            }
+          });
+        });
+      });
+      return cfg;
+    }
+
     function pmApplyTypeConfig(container, typeCfg) {
       if (!container || !typeCfg) return;
       pmNormalizeContainer(container);
@@ -14833,7 +15011,10 @@
                 const segEls = Array.from(firstTd.children).filter(c => c.tagName === 'SPAN' && c.classList.contains('pm-tpl-seg'));
                 rCfg.segs.forEach((sTxt, sIdx) => {
                   if (segEls[sIdx] && typeof sTxt === 'string') {
-                    pmWriteSegText(segEls[sIdx], sTxt);
+                    const finalTxt = (sIdx === 0 && firstTd.classList.contains('sec-title'))
+                      ? sTxt.replace(/^(\s*\d+)\s+/, '$1. ')
+                      : sTxt;
+                    pmWriteSegText(segEls[sIdx], finalTxt);
                   }
                 });
               }
@@ -14977,7 +15158,7 @@
         const raw = localStorage.getItem(PM_TPL_STORAGE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') return parsed;
+        if (parsed && typeof parsed === 'object') return pmNormalizeSectionTitleDots(parsed);
       } catch (e) {}
       return null;
     }
@@ -15049,6 +15230,7 @@
 
     function pmReceiveExternalConfig(incomingCfg) {
       if (!incomingCfg || typeof incomingCfg !== 'object') return;
+      pmNormalizeSectionTitleDots(incomingCfg);
       const curTs = Number((window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.updatedAt) || 0);
       const newTs = Number(incomingCfg.updatedAt || 0);
       if (newTs && newTs < curTs) return;
