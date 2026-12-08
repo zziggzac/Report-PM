@@ -7968,7 +7968,9 @@
         <span class="station-chip" onclick="filterByProvince('ตรัง', this)">ตรัง</span>
         <span class="station-chip" onclick="filterByProvince('นครราชสีมา', this)">นครราชสีมา</span>
         <span class="station-chip" onclick="filterByProvince('นครศรีธรรมราช', this)">นครศรีธรรมราช</span>
+        <span class="station-chip" onclick="filterByProvince('นครสวรรค์', this)">นครสวรรค์</span>
         <span class="station-chip" onclick="filterByProvince('พิจิตร', this)">พิจิตร</span>
+        <span class="station-chip" onclick="filterByProvince('เพชรบูรณ์', this)">เพชรบูรณ์</span>
       </div>
 
       <div class="station-modal-status">
@@ -13159,7 +13161,7 @@
         ? 'กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา) ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร 10300'
         : st.location;
 
-      [2, 3, 4].forEach(p => {
+      [2, 3, 4, 5, 6].forEach(p => {
         const nEl = document.getElementById('station-name-' + p);
         if (nEl) nEl.innerText = st.name;
         const zEl = document.getElementById('station-zone-' + p);
