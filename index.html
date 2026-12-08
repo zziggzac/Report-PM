@@ -4045,6 +4045,11 @@
       background: #ecfdf5;
       box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12);
     }
+    .pm-settings-hub-card.pm-hub-card-stations:hover {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.12);
+    }
     .pm-settings-hub-card.pm-hub-card-batchprint:hover {
       border-color: #8b5cf6;
       background: #f5f3ff;
@@ -4127,10 +4132,17 @@
       border-radius: 999px;
       white-space: nowrap;
     }
+    .pm-off-row-card .pm-ed-input {
+      width: 100%;
+      box-sizing: border-box;
+    }
     .pm-off-inputs-grid {
       display: grid;
       grid-template-columns: 1.3fr 1fr;
       gap: 8px;
+    }
+    .pm-off-inputs-grid.station-grid {
+      grid-template-columns: 1.6fr 1fr;
     }
     .pm-off-inputs-grid.center-grid {
       grid-template-columns: 1.1fr 1fr 1.2fr auto;
@@ -4145,6 +4157,7 @@
     }
     @media (max-width: 720px) {
       .pm-off-inputs-grid,
+      .pm-off-inputs-grid.station-grid,
       .pm-off-inputs-grid.center-grid {
         grid-template-columns: 1fr;
       }
@@ -4197,6 +4210,7 @@
       #sf-drive-setup-modal,
       #pm-tpl-editor-modal,
       #pm-officer-editor-modal,
+      #pm-station-editor-modal,
       #pm-batch-cover-modal {
         display: none !important;
       }
@@ -4215,6 +4229,7 @@
     .pdf-export-mode #sf-drive-setup-modal,
     .pdf-export-mode #pm-tpl-editor-modal,
     .pdf-export-mode #pm-officer-editor-modal,
+    .pdf-export-mode #pm-station-editor-modal,
     .pdf-export-mode #pm-batch-cover-modal,
     .pdf-export-mode #pm-batch-cover-print-root {
       display: none !important;
@@ -4673,6 +4688,11 @@
     body.dark-mode:not(.pdf-export-mode) .pm-settings-hub-card.pm-hub-card-officers:hover {
       background: #0d2b24 !important;
       border-color: #10b981 !important;
+    }
+
+    body.dark-mode:not(.pdf-export-mode) .pm-settings-hub-card.pm-hub-card-stations:hover {
+      background: #0c2638 !important;
+      border-color: #0ea5e9 !important;
     }
 
     body.dark-mode:not(.pdf-export-mode) .pm-settings-hub-card.pm-hub-card-batchprint:hover {
@@ -8392,7 +8412,26 @@
           </div>
         </div>
 
-        <!-- หมวดที่ 3: ตั้งค่า Drive -->
+        <!-- หมวดที่ 3: ตั้งค่าสถานที่ตั้ง เขตพื้นที่รับผิดชอบ และพิกัดที่ตั้ง -->
+        <div class="pm-settings-hub-card pm-hub-card-stations">
+          <div class="pm-settings-hub-card-head">
+            <span class="pm-settings-hub-icon" style="background: #e0f2fe; color: #0284c7;">📍</span>
+            <div>
+              <div class="pm-settings-hub-title">ตั้งค่าสถานที่ตั้ง เขตพื้นที่ และพิกัดสถานี</div>
+              <div class="pm-settings-hub-sub">แก้ไข สถานที่ตั้ง, เขตพื้นที่รับผิดชอบ และ พิกัดที่ตั้ง (Latitude, Longitude)</div>
+            </div>
+          </div>
+          <div class="pm-settings-hub-desc">
+            แก้ไขสถานที่ตั้ง เขตพื้นที่รับผิดชอบ และพิกัดที่ตั้ง (Latitude, Longitude) ของทุกสถานีในทุกรายงาน เมื่อกดบันทึกจะอัปเดตเอกสารทุกหน้าและซิงค์ออนไลน์ให้ทุกคนทันที
+          </div>
+          <div class="pm-settings-hub-actions">
+            <button type="button" id="btn-hub-station-edit" class="pm-tpl-act-btn" onclick="openStationEditorFromSettings()" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; border: 1px solid #075985; width: 100%; justify-content: center;">
+              📍 แก้ไขสถานที่ตั้ง เขตพื้นที่ และพิกัดที่ตั้ง
+            </button>
+          </div>
+        </div>
+
+        <!-- หมวดที่ 4: ตั้งค่า Drive -->
         <div class="pm-settings-hub-card pm-hub-card-drive">
           <div class="pm-settings-hub-card-head">
             <span class="pm-settings-hub-icon" style="background: #dbeafe; color: #2563eb;">☁️</span>
@@ -8530,6 +8569,82 @@
             ปิดหน้าต่าง
           </button>
           <button type="button" id="btn-save-officers-modal" class="pm-tpl-act-btn pm-tpl-act-save" onclick="saveOfficerEditorModal()">
+            💾 บันทึกข้อมูลเป็นปัจจุบัน
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= STATION LOCATION / ZONE / COORDS EDITOR MODAL ================= -->
+  <div id="pm-station-editor-modal" class="pm-tpl-modal-backdrop no-print" onclick="if(event.target === this) closeStationEditorModal()">
+    <div class="pm-tpl-modal-card" style="width: 95%; max-width: 980px; height: 90vh; max-height: 90vh; display: flex; flex-direction: column; text-align: left; box-sizing: border-box;">
+      <div style="flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;">
+        <div>
+          <div style="font-size: 22px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px;">
+            <span>📍</span> แก้ไขสถานที่ตั้ง เขตพื้นที่รับผิดชอบ และพิกัดที่ตั้ง
+          </div>
+          <div style="font-size: 16px; color: #64748b;">
+            แก้ไข สถานที่ตั้ง, เขตพื้นที่รับผิดชอบ และ พิกัดที่ตั้ง (Latitude, Longitude) แล้วกด "บันทึกข้อมูลเป็นปัจจุบัน" เพื่ออัปเดตและซิงค์ออนไลน์ทันที
+          </div>
+        </div>
+        <button type="button" onclick="closeStationEditorModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #64748b;">✕</button>
+      </div>
+
+      <div id="pm-st-tabs" class="pm-ed-tabs" style="flex: 0 0 auto;">
+        <button type="button" class="pm-ed-tab active" id="pm-st-tab-ms" onclick="switchStationEditorTab('ms')">
+          📻 สถานีวิทยุลูกข่าย / เสา 9 ม. (181)
+        </button>
+        <button type="button" class="pm-ed-tab" id="pm-st-tab-ag" onclick="switchStationEditorTab('ag')">
+          🏢 Analog Gateway (8)
+        </button>
+        <button type="button" class="pm-ed-tab" id="pm-st-tab-bs" onclick="switchStationEditorTab('bs')">
+          📡 Base Station (8)
+        </button>
+        <button type="button" class="pm-ed-tab" id="pm-st-tab-pole60" onclick="switchStationEditorTab('pole60')">
+          🗼 เสาสื่อสาร 60 เมตร (16)
+        </button>
+        <button type="button" class="pm-ed-tab" id="pm-st-tab-cc" onclick="switchStationEditorTab('cc')">
+          🏛️ ศูนย์ควบคุม (1)
+        </button>
+      </div>
+
+      <div class="pm-off-filter-bar">
+        <input type="text" id="pm-st-search-input" class="pm-ed-input" style="flex: 1 1 240px; height: 38px;" placeholder="🔍 ค้นหาชื่อสถานี, สถานที่ตั้ง, เขตพื้นที่รับผิดชอบ หรือพิกัด..." oninput="renderStationEditorBody()">
+        <select id="pm-st-filter-select" class="pm-ed-input" style="flex: 0 1 240px; height: 38px; cursor: pointer;" onchange="renderStationEditorBody()">
+          <option value="">-- ทุกจังหวัด --</option>
+        </select>
+        <span id="pm-st-count-badge" style="font-size: 15.5px; font-weight: 700; color: #475569; white-space: nowrap;"></span>
+      </div>
+
+      <datalist id="pm-st-zone-suggestions">
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 3 (พิษณุโลก)"></option>
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 3 (ส่วนแยกตาก)"></option>
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 5 (จันทบุรี)"></option>
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 6 (ขอนแก่น)"></option>
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)"></option>
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 11 (เพชรบุรี)"></option>
+        <option value="ศูนย์สื่อสารกรมการปกครองเขต 16 (บุรีรัมย์)"></option>
+        <option value="กองการสื่อสารกรมการปกครอง (วังสวนสุนันทา)"></option>
+      </datalist>
+
+      <div id="pm-st-body" class="pm-ed-scroll-body"></div>
+
+      <div style="flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #e2e8f0; padding-top: 12px; margin-top: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="pm-tpl-act-btn" onclick="backToUnifiedSettingsFromStations()" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1;">
+            ← กลับเมนูตั้งค่า
+          </button>
+          <span id="pm-st-sync-status" style="font-size: 16px; color: #047857; font-weight: 700;"></span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;">
+          <button type="button" class="pm-tpl-act-btn pm-tpl-act-reset" onclick="resetStationsInModal()">
+            🔄 คืนค่าเริ่มต้นแท็บนี้
+          </button>
+          <button type="button" class="pm-tpl-act-btn" onclick="closeStationEditorModal()" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">
+            ปิดหน้าต่าง
+          </button>
+          <button type="button" id="btn-save-stations-modal" class="pm-tpl-act-btn pm-tpl-act-save" onclick="saveStationEditorModal()">
             💾 บันทึกข้อมูลเป็นปัจจุบัน
           </button>
         </div>
@@ -13306,7 +13421,7 @@
       const sfSel = document.getElementById('sf-station-select');
       if (sfSel && sfSel.value !== name) sfSel.value = name;
 
-      const locText = (REPORT_TYPE === 'cc') ? 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร' : st.location;
+      const locText = st.location || ((REPORT_TYPE === 'cc') ? 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร' : '');
       const loc1 = document.getElementById('station-loc-1');
       if (loc1) loc1.innerText = locText;
       const zone1 = document.getElementById('station-zone-1');
@@ -13350,7 +13465,8 @@
         if (el) el.innerText = height;
       });
 
-      const subLocText = (REPORT_TYPE === 'cc')
+      const ccDefaultLoc = 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร';
+      const subLocText = (REPORT_TYPE === 'cc' && (!st.location || st.location === ccDefaultLoc))
         ? 'กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา) ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร 10300'
         : st.location;
 
@@ -16308,8 +16424,136 @@
       }
     }
 
+    const PM_STATION_EDIT_TYPES = ['ms', 'ag', 'bs', 'pole60', 'cc'];
+
+    function pmDeriveZoneShort(zoneFull, fallbackShort) {
+      const z = String(zoneFull || '').trim();
+      if (!z) return '';
+      if (/^ศูนย์สื่อสารกรมการปกครองเขต/.test(z)) {
+        return z.replace(/^ศูนย์สื่อสารกรมการปกครองเขต/, 'ศสส.ปค.เขต');
+      }
+      if (z === 'กองการสื่อสารกรมการปกครอง (วังสวนสุนันทา)') {
+        return 'กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา)';
+      }
+      return fallbackShort && fallbackShort === z ? fallbackShort : z;
+    }
+
+    function pmInitStationBaselines() {
+      if (window._pmBaselineStations || typeof ALL_STATIONS_MAP === 'undefined') return;
+      window._pmBaselineStations = {};
+      PM_STATION_EDIT_TYPES.forEach(typeKey => {
+        const list = ALL_STATIONS_MAP[typeKey];
+        if (!Array.isArray(list)) return;
+        const map = {};
+        list.forEach(st => {
+          map[String(st.id)] = {
+            location: st.location || '',
+            zoneFull: st.zoneFull || '',
+            zoneShort: st.zoneShort || '',
+            coords: st.coords || ''
+          };
+        });
+        window._pmBaselineStations[typeKey] = map;
+      });
+    }
+
+    function pmRefreshActiveStationLocationUI() {
+      // Refresh station search dropdowns and modal list
+      if (typeof STATIONS_DATA !== 'undefined' && Array.isArray(STATIONS_DATA)) {
+        if (typeof renderStationList === 'function') {
+          renderStationList(STATIONS_DATA, 'station-results-list', false);
+          renderStationList(STATIONS_DATA, 'modal-station-results-list', true);
+        }
+        if (typeof renderStationModalProvinceChips === 'function') {
+          renderStationModalProvinceChips();
+        }
+      }
+
+      if (typeof currentSelectedStation === 'undefined' || !currentSelectedStation || typeof STATIONS_DATA === 'undefined' || !Array.isArray(STATIONS_DATA)) return;
+      const st = STATIONS_DATA.find(s => s.name === currentSelectedStation);
+      if (!st) return;
+
+      const locText = st.location || ((REPORT_TYPE === 'cc') ? 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร' : '');
+      const ccDefaultLoc = 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร';
+      const subLocText = (REPORT_TYPE === 'cc' && (!st.location || st.location === ccDefaultLoc))
+        ? 'กองการสื่อสาร กรมการปกครอง (วังสวนสุนันทา) ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร 10300'
+        : locText;
+
+      const loc1 = document.getElementById('station-loc-1');
+      if (loc1) loc1.innerText = locText;
+      const zone1 = document.getElementById('station-zone-1');
+      if (zone1) zone1.innerText = st.zoneFull || '';
+      const coord1 = document.getElementById('station-coord-1');
+      if (coord1) {
+        const coordInput = document.getElementById('coord-input');
+        if (coordInput) coordInput.value = st.coords || '';
+        else coord1.innerText = st.coords || '';
+      }
+
+      [2, 3, 4, 5, 6].forEach(p => {
+        const zEl = document.getElementById('station-zone-' + p);
+        if (zEl) zEl.innerText = st.zoneShort || '';
+        const lEl = document.getElementById('station-loc-' + p);
+        if (lEl) lEl.innerText = subLocText || '';
+      });
+
+      const sfLoc = document.getElementById('sf-info-loc');
+      if (sfLoc) { if ('value' in sfLoc) sfLoc.value = locText || ''; else sfLoc.innerText = locText || '-'; }
+      const sfZone = document.getElementById('sf-info-zone');
+      if (sfZone) { if ('value' in sfZone) sfZone.value = st.zoneFull || ''; else sfZone.innerText = st.zoneFull || '-'; }
+      const sfCoord = document.getElementById('sf-info-coord');
+      if (sfCoord) { if ('value' in sfCoord) sfCoord.value = st.coords || ''; else sfCoord.innerText = st.coords || '-'; }
+
+      if (typeof extractProvinceFromStation === 'function') {
+        const autoProv = extractProvinceFromStation(st);
+        const sfProvInput = document.getElementById('sf-province-input');
+        if (sfProvInput && autoProv) sfProvInput.value = autoProv;
+      }
+      if (typeof refreshLocalOfficerDropdownsForZone === 'function') {
+        refreshLocalOfficerDropdownsForZone(st.zoneFull || '', false);
+      }
+    }
+
+    function pmApplyStationConfig(globalCfg) {
+      pmInitStationBaselines();
+      if (typeof ALL_STATIONS_MAP === 'undefined' || !window._pmBaselineStations) return;
+
+      const stCfg = (globalCfg && globalCfg.types && globalCfg.types._stations && typeof globalCfg.types._stations === 'object')
+        ? globalCfg.types._stations
+        : null;
+
+      PM_STATION_EDIT_TYPES.forEach(typeKey => {
+        const list = ALL_STATIONS_MAP[typeKey];
+        const baseMap = window._pmBaselineStations[typeKey];
+        if (!Array.isArray(list) || !baseMap) return;
+        const typeOverrides = (stCfg && stCfg[typeKey] && typeof stCfg[typeKey] === 'object') ? stCfg[typeKey] : {};
+
+        list.forEach(st => {
+          const idKey = String(st.id);
+          const base = baseMap[idKey] || { location: '', zoneFull: '', zoneShort: '', coords: '' };
+          const ov = typeOverrides[idKey];
+          if (ov && typeof ov === 'object') {
+            st.location = (ov.location !== undefined && ov.location !== null) ? String(ov.location).trim() : base.location;
+            st.zoneFull = (ov.zoneFull !== undefined && ov.zoneFull !== null) ? String(ov.zoneFull).trim() : base.zoneFull;
+            st.zoneShort = (ov.zoneShort !== undefined && ov.zoneShort !== null && String(ov.zoneShort).trim() !== '')
+              ? String(ov.zoneShort).trim()
+              : (st.zoneFull === base.zoneFull ? base.zoneShort : pmDeriveZoneShort(st.zoneFull, base.zoneShort));
+            st.coords = (ov.coords !== undefined && ov.coords !== null) ? String(ov.coords).trim() : base.coords;
+          } else {
+            st.location = base.location;
+            st.zoneFull = base.zoneFull;
+            st.zoneShort = base.zoneShort;
+            st.coords = base.coords;
+          }
+        });
+      });
+
+      pmRefreshActiveStationLocationUI();
+    }
+
     function pmInitTemplateSystem() {
       pmInitOfficerBaselines();
+      pmInitStationBaselines();
       if (pmIsIndexHub()) {
         PM_TPL_ALL_TYPES.forEach(t => {
           const tpl = document.getElementById('tpl-' + t);
@@ -16334,6 +16578,7 @@
       if (cached) {
         window._pmGlobalTemplateConfig = cached;
         pmApplyOfficerConfig(cached);
+        pmApplyStationConfig(cached);
         if (pmIsIndexHub()) {
           pmApplyGlobalConfigToAllTemplates(cached);
         }
@@ -16380,6 +16625,7 @@
       pmSaveLocalGlobalConfig(incomingCfg);
       pmCleanCachedCaptionsInStorage(incomingCfg);
       pmApplyOfficerConfig(incomingCfg);
+      pmApplyStationConfig(incomingCfg);
 
       if (!window._pmTplEditMode) {
         if (pmIsIndexHub()) {
@@ -17031,8 +17277,12 @@
         const preservedOfficers = (window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.types && window._pmGlobalTemplateConfig.types._officers)
           ? pmCloneJson(window._pmGlobalTemplateConfig.types._officers)
           : null;
+        const preservedStations = (window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.types && window._pmGlobalTemplateConfig.types._stations)
+          ? pmCloneJson(window._pmGlobalTemplateConfig.types._stations)
+          : null;
         const resetTypes = {};
         if (preservedOfficers) resetTypes._officers = preservedOfficers;
+        if (preservedStations) resetTypes._stations = preservedStations;
         const resetCfg = {
           version: 1,
           updatedAt: Date.now(),
@@ -17117,6 +17367,7 @@
       pmSaveLocalGlobalConfig(newGlobalCfg);
       pmCleanCachedCaptionsInStorage(newGlobalCfg);
       pmApplyOfficerConfig(newGlobalCfg);
+      pmApplyStationConfig(newGlobalCfg);
 
       // 2. Immediately Update All HTML Templates, Active A4 DOM & Smart Form
       if (pmIsIndexHub()) {
@@ -17710,6 +17961,371 @@
       }
     }
 
+    // ================= STATION LOCATION / ZONE / COORDS EDITOR MODAL =================
+    window._pmStationActiveTab = 'ms';
+    window._pmStationDraft = null;
+
+    function openStationEditorFromSettings() {
+      closeUnifiedSettingsModal();
+      pmInitStationBaselines();
+
+      const draft = {};
+      PM_STATION_EDIT_TYPES.forEach(typeKey => {
+        const list = (typeof ALL_STATIONS_MAP !== 'undefined' && Array.isArray(ALL_STATIONS_MAP[typeKey])) ? ALL_STATIONS_MAP[typeKey] : [];
+        const map = {};
+        list.forEach(st => {
+          map[String(st.id)] = {
+            location: st.location || '',
+            zoneFull: st.zoneFull || '',
+            zoneShort: st.zoneShort || '',
+            coords: st.coords || ''
+          };
+        });
+        draft[typeKey] = map;
+      });
+      window._pmStationDraft = draft;
+
+      const curType = (typeof REPORT_TYPE !== 'undefined' && REPORT_TYPE) ? REPORT_TYPE : 'ms';
+      const defaultTab = (curType === 'pole9') ? 'ms' : (PM_STATION_EDIT_TYPES.includes(curType) ? curType : 'ms');
+
+      const searchEl = document.getElementById('pm-st-search-input');
+      if (searchEl) searchEl.value = '';
+      const statusEl = document.getElementById('pm-st-sync-status');
+      if (statusEl) statusEl.textContent = '';
+
+      switchStationEditorTab(defaultTab);
+
+      const modal = document.getElementById('pm-station-editor-modal');
+      if (modal) modal.classList.add('active');
+    }
+
+    function closeStationEditorModal() {
+      const modal = document.getElementById('pm-station-editor-modal');
+      if (modal) modal.classList.remove('active');
+    }
+
+    function backToUnifiedSettingsFromStations() {
+      closeStationEditorModal();
+      openUnifiedSettingsModal();
+    }
+
+    function switchStationEditorTab(tab) {
+      window._pmStationActiveTab = PM_STATION_EDIT_TYPES.includes(tab) ? tab : 'ms';
+      PM_STATION_EDIT_TYPES.forEach(t => {
+        const btn = document.getElementById('pm-st-tab-' + t);
+        if (btn) btn.classList.toggle('active', window._pmStationActiveTab === t);
+      });
+      const searchEl = document.getElementById('pm-st-search-input');
+      if (searchEl) searchEl.value = '';
+      populateStationFilterSelect();
+      renderStationEditorBody();
+    }
+
+    function isStationInfoModified(typeKey, stId) {
+      if (!window._pmStationDraft || !window._pmBaselineStations) return false;
+      const key = String(stId);
+      const cur = window._pmStationDraft[typeKey] && window._pmStationDraft[typeKey][key];
+      const base = window._pmBaselineStations[typeKey] && window._pmBaselineStations[typeKey][key];
+      if (!cur || !base) return false;
+      return (cur.location || '').trim() !== (base.location || '').trim() ||
+             (cur.zoneFull || '').trim() !== (base.zoneFull || '').trim() ||
+             (cur.coords || '').trim() !== (base.coords || '').trim();
+    }
+
+    function populateStationFilterSelect() {
+      const sel = document.getElementById('pm-st-filter-select');
+      if (!sel) return;
+      sel.innerHTML = '';
+
+      const typeKey = window._pmStationActiveTab;
+      const list = (typeof ALL_STATIONS_MAP !== 'undefined' && Array.isArray(ALL_STATIONS_MAP[typeKey])) ? ALL_STATIONS_MAP[typeKey] : [];
+
+      const allOpt = document.createElement('option');
+      allOpt.value = '';
+      allOpt.textContent = 'ทุกจังหวัด (' + list.length + ' สถานี)';
+      sel.appendChild(allOpt);
+
+      const editedOpt = document.createElement('option');
+      editedOpt.value = '__EDITED__';
+      editedOpt.textContent = '✏️ เฉพาะรายการที่แก้ไขแล้ว';
+      sel.appendChild(editedOpt);
+
+      const provSet = new Set();
+      list.forEach(st => {
+        const p = typeof extractProvinceFromStation === 'function' ? extractProvinceFromStation(st) : '';
+        if (p) provSet.add(p);
+      });
+      Array.from(provSet).sort((a, b) => a.localeCompare(b, 'th')).forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p === 'กรุงเทพมหานคร' ? 'กรุงเทพมหานคร' : ('จังหวัด' + p);
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderStationEditorBody() {
+      const bodyEl = document.getElementById('pm-st-body');
+      const countEl = document.getElementById('pm-st-count-badge');
+      if (!bodyEl || !window._pmStationDraft) return;
+      bodyEl.innerHTML = '';
+
+      const typeKey = window._pmStationActiveTab;
+      const fullList = (typeof ALL_STATIONS_MAP !== 'undefined' && Array.isArray(ALL_STATIONS_MAP[typeKey])) ? ALL_STATIONS_MAP[typeKey] : [];
+      const draftMap = window._pmStationDraft[typeKey] || {};
+      const q = ((document.getElementById('pm-st-search-input') && document.getElementById('pm-st-search-input').value) || '').trim().toLowerCase();
+      const fVal = (document.getElementById('pm-st-filter-select') && document.getElementById('pm-st-filter-select').value) || '';
+
+      const list = fullList.filter(st => {
+        const key = String(st.id);
+        const cur = draftMap[key] || { location: st.location || '', zoneFull: st.zoneFull || '', coords: st.coords || '' };
+        if (fVal === '__EDITED__') {
+          if (!isStationInfoModified(typeKey, st.id)) return false;
+        } else if (fVal) {
+          const p = typeof extractProvinceFromStation === 'function' ? extractProvinceFromStation(st) : '';
+          if (p !== fVal) return false;
+        }
+        if (q) {
+          const hay = (st.id + ' ' + st.name + ' ' + (st.shortName || '') + ' ' + (cur.location || '') + ' ' + (cur.zoneFull || '') + ' ' + (cur.coords || '')).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const updateCountText = () => {
+        const totalEdited = fullList.filter(st => isStationInfoModified(typeKey, st.id)).length;
+        if (countEl) {
+          countEl.textContent = 'แสดง ' + list.length + ' / ' + fullList.length + ' สถานี' + (totalEdited > 0 ? (' (แก้ไข ' + totalEdited + ')') : '');
+        }
+      };
+      updateCountText();
+
+      if (list.length === 0) {
+        bodyEl.innerHTML = '<div style="text-align: center; padding: 36px 16px; color: #64748b; font-size: 18px;">ไม่พบสถานีที่ตรงกับคำค้นหา</div>';
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      list.forEach(st => {
+        const key = String(st.id);
+        const cur = draftMap[key] || { location: st.location || '', zoneFull: st.zoneFull || '', zoneShort: st.zoneShort || '', coords: st.coords || '' };
+        const edited = isStationInfoModified(typeKey, st.id);
+
+        const card = document.createElement('div');
+        card.className = 'pm-off-row-card' + (edited ? ' is-edited' : '');
+
+        const head = document.createElement('div');
+        head.className = 'pm-off-row-head';
+
+        const infoDiv = document.createElement('div');
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'pm-off-row-title';
+        titleDiv.textContent = st.id + '. ' + st.name;
+        infoDiv.appendChild(titleDiv);
+        head.appendChild(infoDiv);
+
+        const rightActions = document.createElement('div');
+        rightActions.style.cssText = 'display: flex; align-items: center; gap: 6px; flex-shrink: 0;';
+
+        const badge = document.createElement('span');
+        badge.className = 'pm-off-badge-edited';
+        badge.textContent = '✓ แก้ไขแล้ว';
+        badge.style.display = edited ? 'inline-block' : 'none';
+        rightActions.appendChild(badge);
+
+        const resetOneBtn = document.createElement('button');
+        resetOneBtn.type = 'button';
+        resetOneBtn.className = 'pm-tpl-act-btn';
+        resetOneBtn.textContent = '↩️ คืนค่า';
+        resetOneBtn.title = 'คืนค่าเริ่มต้นเฉพาะสถานีนี้';
+        resetOneBtn.style.cssText = 'padding: 2px 8px; font-size: 13.5px; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; display: ' + (edited ? 'inline-flex' : 'none') + ';';
+        rightActions.appendChild(resetOneBtn);
+
+        head.appendChild(rightActions);
+        card.appendChild(head);
+
+        // Field 1: สถานที่ตั้ง (Full width)
+        const locWrap = document.createElement('div');
+        locWrap.style.marginBottom = '8px';
+        const lblLoc = document.createElement('label');
+        lblLoc.className = 'pm-off-field-label';
+        lblLoc.textContent = '📍 สถานที่ตั้ง';
+        const inpLoc = document.createElement('input');
+        inpLoc.type = 'text';
+        inpLoc.className = 'pm-ed-input';
+        inpLoc.style.width = '100%';
+        inpLoc.value = cur.location || '';
+        inpLoc.placeholder = 'ระบุสถานที่ตั้ง เช่น ตำบล... อำเภอ... จังหวัด...';
+        locWrap.appendChild(lblLoc);
+        locWrap.appendChild(inpLoc);
+        card.appendChild(locWrap);
+
+        // Field 2 & 3: เขตพื้นที่รับผิดชอบ + พิกัดที่ตั้ง (2 columns)
+        const grid = document.createElement('div');
+        grid.className = 'pm-off-inputs-grid station-grid';
+
+        const colZone = document.createElement('div');
+        const lblZone = document.createElement('label');
+        lblZone.className = 'pm-off-field-label';
+        lblZone.textContent = '🗺️ เขตพื้นที่รับผิดชอบ';
+        const inpZone = document.createElement('input');
+        inpZone.type = 'text';
+        inpZone.className = 'pm-ed-input';
+        inpZone.style.width = '100%';
+        inpZone.setAttribute('list', 'pm-st-zone-suggestions');
+        inpZone.value = cur.zoneFull || '';
+        inpZone.placeholder = 'เช่น ศูนย์สื่อสารกรมการปกครองเขต 9 (ส่วนแยกนครศรีธรรมราช)';
+        colZone.appendChild(lblZone);
+        colZone.appendChild(inpZone);
+
+        const colCoord = document.createElement('div');
+        const lblCoord = document.createElement('label');
+        lblCoord.className = 'pm-off-field-label';
+        lblCoord.textContent = '🌐 พิกัดที่ตั้ง (Latitude, Longitude)';
+        const inpCoord = document.createElement('input');
+        inpCoord.type = 'text';
+        inpCoord.className = 'pm-ed-input';
+        inpCoord.style.width = '100%';
+        inpCoord.value = cur.coords || '';
+        inpCoord.placeholder = 'เช่น 14.331206 , 99.645065';
+        colCoord.appendChild(lblCoord);
+        colCoord.appendChild(inpCoord);
+
+        grid.appendChild(colZone);
+        grid.appendChild(colCoord);
+        card.appendChild(grid);
+
+        const refreshRowState = () => {
+          const mod = isStationInfoModified(typeKey, st.id);
+          card.classList.toggle('is-edited', mod);
+          badge.style.display = mod ? 'inline-block' : 'none';
+          resetOneBtn.style.display = mod ? 'inline-flex' : 'none';
+          updateCountText();
+        };
+
+        inpLoc.addEventListener('input', () => {
+          window._pmStationDraft[typeKey][key].location = inpLoc.value;
+          refreshRowState();
+        });
+        inpZone.addEventListener('input', () => {
+          window._pmStationDraft[typeKey][key].zoneFull = inpZone.value;
+          window._pmStationDraft[typeKey][key].zoneShort = pmDeriveZoneShort(inpZone.value);
+          refreshRowState();
+        });
+        inpCoord.addEventListener('input', () => {
+          window._pmStationDraft[typeKey][key].coords = inpCoord.value;
+          refreshRowState();
+        });
+
+        resetOneBtn.addEventListener('click', () => {
+          const base = window._pmBaselineStations && window._pmBaselineStations[typeKey] && window._pmBaselineStations[typeKey][key];
+          if (!base) return;
+          window._pmStationDraft[typeKey][key] = pmCloneJson(base);
+          inpLoc.value = base.location || '';
+          inpZone.value = base.zoneFull || '';
+          inpCoord.value = base.coords || '';
+          refreshRowState();
+        });
+
+        frag.appendChild(card);
+      });
+
+      bodyEl.appendChild(frag);
+    }
+
+    function resetStationsInModal() {
+      if (!window._pmStationDraft || !window._pmBaselineStations) return;
+      const typeKey = window._pmStationActiveTab;
+      const tabNames = {
+        ms: 'สถานีวิทยุลูกข่าย / เสา 9 เมตร',
+        ag: 'Analog Gateway',
+        bs: 'Base Station',
+        pole60: 'เสาสื่อสาร 60 เมตร',
+        cc: 'ศูนย์ควบคุม'
+      };
+      const label = tabNames[typeKey] || typeKey;
+      if (!confirm('ต้องการคืนค่าสถานที่ตั้ง เขตพื้นที่รับผิดชอบ และพิกัดที่ตั้งของ "' + label + '" กลับเป็นค่าเริ่มต้นทั้งหมดใช่หรือไม่?')) return;
+
+      const baseMap = window._pmBaselineStations[typeKey] || {};
+      window._pmStationDraft[typeKey] = pmCloneJson(baseMap);
+      renderStationEditorBody();
+      if (typeof showToast === 'function') {
+        showToast('🔄 คืนค่าเริ่มต้นในแท็บ "' + label + '" แล้ว (กด "บันทึกข้อมูลเป็นปัจจุบัน" เพื่อยืนยัน)');
+      }
+    }
+
+    async function saveStationEditorModal() {
+      if (!window._pmStationDraft) return;
+      pmInitStationBaselines();
+
+      const btnSave = document.getElementById('btn-save-stations-modal');
+      const statusEl = document.getElementById('pm-st-sync-status');
+      const prevBtnHtml = btnSave ? btnSave.innerHTML : '';
+      if (btnSave) { btnSave.disabled = true; btnSave.innerHTML = '⏳ กำลังบันทึกและซิงค์ออนไลน์...'; }
+      if (statusEl) { statusEl.textContent = '⏳ กำลังบันทึกข้อมูลสถานที่ตั้งและพิกัดสถานี...'; }
+
+      try {
+        // 1. Build compact station overrides payload (only entries differing from baseline)
+        const stationsPayload = {};
+        PM_STATION_EDIT_TYPES.forEach(typeKey => {
+          const draftMap = window._pmStationDraft[typeKey] || {};
+          const baseMap = (window._pmBaselineStations && window._pmBaselineStations[typeKey]) || {};
+          const typeOverrides = {};
+          Object.keys(draftMap).forEach(idKey => {
+            const cur = draftMap[idKey] || {};
+            const base = baseMap[idKey] || { location: '', zoneFull: '', zoneShort: '', coords: '' };
+            const cLoc = (cur.location || '').trim();
+            const cZone = (cur.zoneFull || '').trim();
+            const cCoord = (cur.coords || '').trim();
+            if (cLoc !== (base.location || '').trim() ||
+                cZone !== (base.zoneFull || '').trim() ||
+                cCoord !== (base.coords || '').trim()) {
+              typeOverrides[idKey] = {
+                location: cLoc,
+                zoneFull: cZone,
+                zoneShort: cZone === (base.zoneFull || '').trim() ? (base.zoneShort || '') : pmDeriveZoneShort(cZone, base.zoneShort),
+                coords: cCoord
+              };
+            }
+          });
+          if (Object.keys(typeOverrides).length > 0) {
+            stationsPayload[typeKey] = typeOverrides;
+          }
+        });
+
+        // 2. Merge with latest global config (preserving existing table/caption edits & _officers)
+        let baseTypes = Object.assign({}, (window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.types) ? window._pmGlobalTemplateConfig.types : {});
+        try {
+          const remoteCfg = await Promise.race([
+            pmFetchCloudTemplateConfigRaw(),
+            new Promise(resolve => setTimeout(() => resolve(null), 3500))
+          ]);
+          if (remoteCfg && remoteCfg.types && Number(remoteCfg.updatedAt || 0) >= Number((window._pmGlobalTemplateConfig && window._pmGlobalTemplateConfig.updatedAt) || 0)) {
+            baseTypes = Object.assign({}, remoteCfg.types, baseTypes);
+          }
+        } catch (e) {}
+
+        baseTypes._stations = stationsPayload;
+
+        const newGlobalCfg = {
+          version: 1,
+          updatedAt: Date.now(),
+          updatedIso: new Date().toISOString(),
+          types: baseTypes
+        };
+
+        const cloudSynced = await pmCommitAndSyncConfig(newGlobalCfg, false, '💾 บันทึกสถานที่ตั้ง เขตพื้นที่ และพิกัดที่ตั้งเรียบร้อยแล้ว');
+
+        if (statusEl) {
+          statusEl.textContent = cloudSynced
+            ? '✓ บันทึกและซิงค์ออนไลน์สำเร็จ! ข้อมูลเป็นปัจจุบันแล้ว'
+            : '✓ บันทึกในเครื่องสำเร็จ (รอการเชื่อมต่ออินเทอร์เน็ตเพื่อซิงค์ออนไลน์)';
+        }
+        renderStationEditorBody();
+      } finally {
+        if (btnSave) { btnSave.disabled = false; btnSave.innerHTML = prevBtnHtml || '💾 บันทึกข้อมูลเป็นปัจจุบัน'; }
+      }
+    }
+
     // ================= BATCH COVER PRINT BY PROVINCE (พิมพ์เฉพาะหน้าปกทุกสถานีตามจังหวัด) =================
     function openBatchCoverPrintFromSettings() {
       closeUnifiedSettingsModal();
@@ -18109,9 +18725,7 @@
       // 4. Location, Zone, Coords
       const locEl = pageClone.querySelector('#station-loc-1');
       if (locEl) {
-        locEl.textContent = (type === 'cc')
-          ? 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร'
-          : (st.location || '');
+        locEl.textContent = st.location || ((type === 'cc') ? 'วังสวนสุนันทา ถนนนครราชสีมา แขวงดุสิต เขตดุสิต กรุงเทพมหานคร' : '');
       }
       const zoneEl = pageClone.querySelector('#station-zone-1');
       if (zoneEl) zoneEl.textContent = st.zoneFull || '';
@@ -18397,6 +19011,9 @@
           closeTemplateAuthModal();
           closeUnifiedSettingsModal();
           closeTemplateEditorModal();
+          closeOfficerEditorModal();
+          closeStationEditorModal();
+          closeBatchCoverModal();
         }
       });
     });
